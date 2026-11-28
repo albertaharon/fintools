@@ -266,6 +266,15 @@
           <br><strong>שיעור הפיצויים נעול על 8.33%</strong> — השיעור המלא (1/12). הפטור נקבע לפי השיעור
           הסטטוטורי ולא לפי מה שמופקד בפועל.
         </div>
+        <div class="field" style="margin-top:.8rem;">
+          <label for="roundMode">שיטת עיגול <span style="font-weight:400;color:var(--muted);">(לבדיקה)</span></label>
+          <select id="roundMode" class="calc-input">
+            <option value="component">לשקל — כל רכיב בכל חודש (ברירת מחדל)</option>
+            <option value="agorot">לאגורה — כל רכיב בכל חודש</option>
+            <option value="none">ללא עיגול בחישוב — עיגול רק בתצוגה</option>
+          </select>
+          <div class="field-hint" id="roundHint"></div>
+        </div>
         <button class="btn btn-full" id="calcBtn" type="button" style="margin-top:.4rem;">חשב</button>
       </div>
     </aside>
@@ -306,6 +315,7 @@
         </div>
 
         <div class="note" id="note"></div>
+        <div id="roundCmp"></div>
 
         <div class="ceil-title">התקרות ששימשו לחישוב, לפי שנה</div>
         <div class="table-wrap">
@@ -433,6 +443,22 @@ const MONTHS_LONG  = ['ינואר','פברואר','מרץ','אפריל','מאי'
 const MONTHS_SHORT = ['ינו','פבר','מרץ','אפר','מאי','יונ','יול','אוג','ספט','אוק','נוב','דצמ'];
 
 const nis = n => '₪' + Math.round(n).toLocaleString('he-IL');
+
+/* ─────────────── rounding method (a debugging aid) ───────────────
+   component — each component of each month is rounded to a whole shekel, then the rounded numbers are summed (the original method)
+   agorot    — same, but rounded to the agora
+   none      — nothing is rounded in the calculation; only the display is rounded
+   The result tables show agorot whenever the method is not 'component', so a rounding difference is visible.   */
+const ROUND = {
+  component: { fn: x => Math.round(x), dec: 0,
+    hint: 'כל רכיב מעוגל לשקל שלם ורק אחר כך מסכמים. חיבור השורות על המסך נותן בדיוק את הסך הכל, אבל הסך הכל עלול לסטות בשקלים בודדים מהערך המדויק.' },
+  agorot: { fn: x => Math.round(x * 100) / 100, dec: 2,
+    hint: 'כל רכיב מעוגל לאגורה (כמו שמוסדות רושמים) ואז מסכמים. הסטייה מהערך המדויק קטנה בסדר גודל.' },
+  none: { fn: x => x, dec: 2,
+    hint: 'הסכומים מחושבים במדויק ומעוגלים רק להצגה (לאגורה). הסך הכל הוא הערך המדויק, וחיבור שורות מעוגלות עלול להיראות סוטה באגורות.' },
+};
+let DEC = 0;   // decimals used by the result tables for the current method
+const nisd = n => '₪' + n.toLocaleString('he-IL', { minimumFractionDigits: DEC, maximumFractionDigits: DEC });
 const idx = (y, m) => y * 12 + (m - 1);              // absolute month index
 const per = (y, m) => String(m).padStart(2, '0') + '/' + y;
 
@@ -534,7 +560,8 @@ el('calcBtn').addEventListener('click', calculate);
 /* ─────────────── the calculation ─────────────── */
 let LAST = null;   // the last computed model, for the Excel export
 
-function monthRow(y, m, salary, rEmp, rEr, rSev) {
+function monthRow(y, m, salary, rEmp, rEr, rSev, mode) {
+  const rnd = ROUND[mode].fn;
   const Y = YEARS[y];
 
   // תגמולי עובד: פטור עד 7% מהנמוך שבין השכר לשכר הממוצע, ולעולם לא מעל ההפקדה עצמה
@@ -550,13 +577,13 @@ function monthRow(y, m, salary, rEmp, rEr, rSev) {
   const sevDep    = rSev / 100 * salary;
   const sevExempt = Y.sev == null ? sevDep : Math.min(sevDep, rSev / 100 * Math.min(salary, Y.sev));
 
-  // מעגלים כל רכיב פעם אחת ומסכמים מעוגלים, כדי שהשורות יסתכמו בדיוק לסך הכל
-  const eD = Math.round(empDep), eE = Math.round(empExempt);
-  const rD = Math.round(erDep),  rE = Math.round(erExempt);
-  const sD = Math.round(sevDep), sE = Math.round(sevExempt);
+  // ברירת המחדל: מעגלים כל רכיב פעם אחת ומסכמים מעוגלים, כדי שהשורות יסתכמו בדיוק לסך הכל (ראו ROUND)
+  const eD = rnd(empDep), eE = rnd(empExempt);
+  const rD = rnd(erDep),  rE = rnd(erExempt);
+  const sD = rnd(sevDep), sE = rnd(sevExempt);
 
   return {
-    y: y, m: m, salary: Math.round(salary),
+    y: y, m: m, salary: mode === 'component' ? Math.round(salary) : salary,
     empDep: eD, empExempt: eE, empMuk: eD - eE,
     erDep:  rD, erExempt:  rE, erMuk:  rD - rE,
     sevDep: sD, sevExempt: sE, sevMuk: sD - sE,
@@ -616,14 +643,23 @@ function calculate() {
     return;
   }
 
-  // ── walk the months ──
-  const rows = [];
+  // ── walk the months (the salary path is computed once; each rounding method is applied to it) ──
+  const path = [];
   let si = 0, salary = startSalary;
   for (let i = sIdx; i <= eIdx; i++) {
     while (si < steps.length && steps[si].i <= i) { salary = steps[si].salary; si++; }
-    const y = Math.floor(i / 12), m = i % 12 + 1;
-    rows.push(monthRow(y, m, salary, rEmp, rEr, rSev));
+    path.push({ y: Math.floor(i / 12), m: i % 12 + 1, salary: salary });
   }
+  const mode = ROUND[el('roundMode').value] ? el('roundMode').value : 'component';
+  const rowsFor = md => path.map(p => monthRow(p.y, p.m, p.salary, rEmp, rEr, rSev, md));
+  const rows = rowsFor(mode);
+  // the same period under every method, for the comparison table
+  const cmp = Object.keys(ROUND).map(md => {
+    const rs = md === mode ? rows : rowsFor(md);
+    return { mode: md, muk: rs.reduce((a, r) => a + r.muk, 0), dep: rs.reduce((a, r) => a + r.dep, 0) };
+  });
+  DEC = ROUND[mode].dec;
+  el('roundHint').textContent = ROUND[mode].hint;
 
   // ── group by year ──
   const years = [];
@@ -644,7 +680,7 @@ function calculate() {
   years.forEach(g => { T.empMuk += g.empMuk; T.erMuk += g.erMuk; T.sevMuk += g.sevMuk;
                        T.muk += g.muk; T.dep += g.dep; T.exempt += g.exempt; });
 
-  LAST = { rows: rows, years: years, T: T, sIdx: sIdx, eIdx: eIdx,
+  LAST = { rows: rows, years: years, T: T, sIdx: sIdx, eIdx: eIdx, mode: mode, cmp: cmp,
            rEmp: rEmp, rEr: rEr, rSev: rSev, startSalary: startSalary };
 
   render(warns);
@@ -652,7 +688,7 @@ function calculate() {
 
 /* ─────────────── rendering ─────────────── */
 function mukCell(v) {
-  return '<td class="num ' + (v > 0 ? 'v-mukeret' : 'v-zero') + '">' + (v > 0 ? nis(v) : '0') + '</td>';
+  return '<td class="num ' + (v > 0.005 ? 'v-mukeret' : 'v-zero') + '">' + (v > 0.005 ? nisd(v) : '0') + '</td>';
 }
 
 function render(warns) {
@@ -671,47 +707,58 @@ function render(warns) {
     ' — ' + months + ' חודשי הפקדה';
 
   el('kpis').innerHTML =
-    kpi('סה״כ קצבה מוכרת שנצברה', nis(T.muk), 'נומינלי, ללא רווחים') +
-    kpi('סה״כ הפקדות לתקופה', nis(T.dep), 'שלושת הרכיבים יחד', true) +
-    kpi('סה״כ פטור במועד ההפקדה', nis(T.exempt), 'לא ממוסה היום', true) +
+    kpi('סה״כ קצבה מוכרת שנצברה', nisd(T.muk), 'נומינלי, ללא רווחים') +
+    kpi('סה״כ הפקדות לתקופה', nisd(T.dep), 'שלושת הרכיבים יחד', true) +
+    kpi('סה״כ פטור במועד ההפקדה', nisd(T.exempt), 'לא ממוסה היום', true) +
     kpi('שיעור המוכרת מההפקדה', pct.toFixed(1) + '%', 'ממוצע על פני התקופה');
 
   let body = '';
   L.years.forEach(g => {
     const gp = g.dep > 0 ? g.muk / g.dep * 100 : 0;
-    const sal = g.salMin === g.salMax ? nis(g.salMin) : nis(g.salMin) + '–' + nis(g.salMax);
+    const sal = g.salMin === g.salMax ? nisd(g.salMin) : nisd(g.salMin) + '–' + nisd(g.salMax);
     body += '<tr class="yr" data-y="' + g.y + '">' +
       '<td><span class="caret">▸</span>' + g.y + ' <span style="font-weight:400;color:var(--muted);font-size:.8rem;">(' + g.months.length + ' ח׳)</span></td>' +
       '<td class="num">' + sal + '</td>' +
       mukCell(g.empMuk) + mukCell(g.erMuk) + mukCell(g.sevMuk) + mukCell(g.muk) +
-      '<td class="num">' + nis(g.dep) + '</td>' +
+      '<td class="num">' + nisd(g.dep) + '</td>' +
       '<td class="num">' + gp.toFixed(1) + '%</td></tr>';
 
     g.months.forEach(r => {
       const rp = r.dep > 0 ? r.muk / r.dep * 100 : 0;
       body += '<tr class="mo y-' + g.y + '" hidden>' +
         '<td>' + MONTHS_SHORT[r.m - 1] + ' ' + r.y + '</td>' +
-        '<td class="num">' + nis(r.salary) + '</td>' +
+        '<td class="num">' + nisd(r.salary) + '</td>' +
         mukCell(r.empMuk) + mukCell(r.erMuk) + mukCell(r.sevMuk) + mukCell(r.muk) +
-        '<td class="num">' + nis(r.dep) + '</td>' +
+        '<td class="num">' + nisd(r.dep) + '</td>' +
         '<td class="num">' + rp.toFixed(1) + '%</td></tr>';
     });
   });
   body += '<tr class="gtotal"><td>סך הכל</td><td class="num">—</td>' +
-    '<td class="num v-mukeret">' + nis(T.empMuk) + '</td>' +
-    '<td class="num v-mukeret">' + nis(T.erMuk) + '</td>' +
-    '<td class="num v-mukeret">' + nis(T.sevMuk) + '</td>' +
-    '<td class="num v-mukeret">' + nis(T.muk) + '</td>' +
-    '<td class="num">' + nis(T.dep) + '</td>' +
+    '<td class="num v-mukeret">' + nisd(T.empMuk) + '</td>' +
+    '<td class="num v-mukeret">' + nisd(T.erMuk) + '</td>' +
+    '<td class="num v-mukeret">' + nisd(T.sevMuk) + '</td>' +
+    '<td class="num v-mukeret">' + nisd(T.muk) + '</td>' +
+    '<td class="num">' + nisd(T.dep) + '</td>' +
     '<td class="num">' + (T.dep > 0 ? (T.muk / T.dep * 100).toFixed(1) : '0.0') + '%</td></tr>';
   el('mainBody').innerHTML = body;
 
-  el('note').innerHTML = T.muk > 0
-    ? 'לאורך התקופה נצברה קצבה מוכרת של <strong>' + nis(T.muk) + '</strong> — ' +
-      nis(T.empMuk) + ' מתגמולי העובד, ' + nis(T.erMuk) + ' מתגמולי המעסיק ו-' + nis(T.sevMuk) + ' מהפיצויים. ' +
+  el('note').innerHTML = T.muk > 0.005
+    ? 'לאורך התקופה נצברה קצבה מוכרת של <strong>' + nisd(T.muk) + '</strong> — ' +
+      nisd(T.empMuk) + ' מתגמולי העובד, ' + nisd(T.erMuk) + ' מתגמולי המעסיק ו-' + nisd(T.sevMuk) + ' מהפיצויים. ' +
       'זהו סכום ההפקדות הנומינלי שכבר מוסה; הקצבה הנובעת ממנו — כולל הרווחים שנצברו עליו — פטורה ממס מגיל 60. ' +
       'הכסף כולו נשאר בקופה: "מוכרת" הוא סיווג לצורכי מס, לא משיכה.'
     : 'בתקופה הזו <strong>לא נוצרה קצבה מוכרת</strong> — כל ההפקדות היו מתחת לתקרות ולכן פטורות ממס במועד ההפקדה.';
+
+  // rounding comparison: the same period under each method; the unrounded total is the reference
+  const exact = L.cmp.find(c => c.mode === 'none');
+  const NAMES = { component: 'לשקל, כל רכיב בכל חודש', agorot: 'לאגורה, כל רכיב בכל חודש', none: 'ללא עיגול (ערך מדויק)' };
+  const d2 = v => (v > 0.005 ? '+' : v < -0.005 ? '−' : '') + Math.abs(v).toLocaleString('he-IL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  el('roundCmp').innerHTML = '<div class="ceil-title">השוואת שיטות עיגול לאותה תקופה</div><div class="table-wrap"><table class="ceilings"><thead><tr>' +
+    '<th>שיטה</th><th>סה״כ קצבה מוכרת</th><th>הפרש מהמדויק</th><th>סה״כ הפקדות</th><th>הפרש מהמדויק</th></tr></thead><tbody>' +
+    L.cmp.map(c => '<tr' + (c.mode === L.mode ? ' style="font-weight:700"' : '') + '><td>' + NAMES[c.mode] + (c.mode === L.mode ? ' ◂ מוצגת' : '') + '</td>' +
+      '<td>₪' + c.muk.toLocaleString('he-IL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td><td>' + d2(c.muk - exact.muk) + '</td>' +
+      '<td>₪' + c.dep.toLocaleString('he-IL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td><td>' + d2(c.dep - exact.dep) + '</td></tr>').join('') +
+    '</tbody></table></div>';
 
   // ceilings actually used
   const ys = Array.from(new Set(L.rows.map(r => r.y))).sort();
@@ -917,8 +964,8 @@ el('exportXlsx').addEventListener('click', () => {
   if (!LAST || !LAST.rows.length) { alert('אין נתונים לייצוא — יש לתקן את הקלט תחילה.'); return; }
   const L = LAST;
   const H = t => ({ t: t, b: true });
-  const N = n => ({ n: n });
-  const NB = n => ({ n: n, b: true });
+  const N = n => ({ n: +n.toFixed(6) });
+  const NB = n => ({ n: +n.toFixed(6), b: true });
 
   const aoa = [[
     H('שנה'), H('חודש'), H('תקופה'), H('שכר ברוטו'),
@@ -952,6 +999,7 @@ el('exportXlsx').addEventListener('click', () => {
   aoa.push([H('נתוני החישוב')]);
   aoa.push(['תקופה', p(L.sIdx) + ' – ' + p(L.eIdx)]);
   aoa.push(['שכר התחלתי', N(L.startSalary)]);
+  aoa.push(['שיטת עיגול', { component: 'לשקל, כל רכיב בכל חודש', agorot: 'לאגורה, כל רכיב בכל חודש', none: 'ללא עיגול בחישוב' }[L.mode]]);
   aoa.push(['שיעורי הפקדה', L.rEmp + '% עובד / ' + L.rEr + '% מעסיק / ' + L.rSev + '% פיצויים']);
   aoa.push(['הערה', 'סכומים נומינליים בש״ח, ללא הצמדה וללא רווחים. הפטור מחושב לפי השיעורים ' +
                     'הסטטוטוריים (7% עובד, 7.5% מעסיק) ולא לפי שיעור ההפקדה בפועל.']);
