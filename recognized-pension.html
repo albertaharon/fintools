@@ -194,6 +194,15 @@
           הסטטוטורי ולא לפי מה שמופקד בפועל, ולכן שינוי השיעור כאן היה משנה את ההפקדה בלי לשנות את הפטור
           ומציג תמונה מטעה. ראה "הנחות ומגבלות" בתחתית.
         </div>
+        <div class="field" style="margin-top:.8rem;">
+          <label for="roundMode">שיטת עיגול <span style="font-weight:400;color:var(--muted);">(לבדיקה)</span></label>
+          <select id="roundMode" class="calc-input">
+            <option value="none" selected>ללא עיגול בחישוב — עיגול רק בתצוגה (ברירת מחדל)</option>
+            <option value="component">לשקל — כל רכיב בכל חודש</option>
+            <option value="agorot">לאגורה — כל רכיב בכל חודש</option>
+          </select>
+          <div class="field-hint" id="roundHint"></div>
+        </div>
       </div>
     </aside>
 
@@ -357,6 +366,25 @@ const empAvgOf = Y => Y.empAvg != null ? Y.empAvg : Y.avg;
 const nis  = n => '₪' + Math.round(n).toLocaleString('he-IL');
 const nis1 = n => '₪' + n.toLocaleString('he-IL', { maximumFractionDigits: 0 });
 
+/* ─────────────── rounding method ───────────────
+   none      — (default) nothing is rounded in the calculation; only the display is rounded
+   component — each component is rounded to a whole shekel, then the rounded numbers are summed
+   agorot    — same, but rounded to the agora
+   Keep this block identical in recognized-pension.html, recognized-pension-timeline.html and recognized-pension-split.html.
+   The result tables show agorot whenever the method is not 'component', so a rounding difference is visible. */
+const ROUND = {
+  none: { fn: x => x, dec: 2,
+    hint: 'ברירת מחדל. הסכומים מחושבים במדויק ומעוגלים רק להצגה (לאגורה), ולכן הסך הכל הוא הערך המדויק.' },
+  component: { fn: x => Math.round(x), dec: 0,
+    hint: 'כל רכיב מעוגל לשקל שלם ורק אחר כך מסכמים. חיבור השורות על המסך נותן בדיוק את הסך הכל, אבל הסך הכל עלול לסטות בשקלים מהערך המדויק (בדרך כלל כלפי מעלה, כי חצי שקל מעוגל תמיד למעלה).' },
+  agorot: { fn: x => Math.round(x * 100) / 100, dec: 2,
+    hint: 'כל רכיב מעוגל לאגורה (כמו שמוסדות רושמים) ואז מסכמים. הסטייה מהערך המדויק קטנה בסדר גודל.' },
+};
+let DEC = ROUND.none.dec;   // decimals the result tables use for the current method
+const nisd = n => '₪' + n.toLocaleString('he-IL', { minimumFractionDigits: DEC, maximumFractionDigits: DEC });
+function roundMode() { const m = document.getElementById('roundMode').value; return ROUND[m] ? m : 'none'; }
+
+
 function num(id) { const v = parseFloat(document.getElementById(id).value); return isNaN(v) ? 0 : v; }
 
 // year picker
@@ -442,12 +470,15 @@ function calculate() {
       dep: sevDep, exempt: sevExempt, cross: sevCross },
   ];
 
-  // מעגלים כל שורה פעם אחת ומסכמים את הערכים המעוגלים, כדי שמה שמוצג יסתכם בפועל:
-  // חיבור השורות שעל המסך חייב לתת בדיוק את שורת "סך הכל", ובכל שורה הפקדה־פטור=מוכרת.
+  // שיטת העיגול נבחרת למעלה (ברירת מחדל: ללא עיגול בחישוב, עיגול רק בתצוגה). בשיטות "לשקל"/"לאגורה"
+  // מעגלים כל שורה פעם אחת ומסכמים את הערכים המעוגלים, כך שחיבור השורות שעל המסך נותן בדיוק את "סך הכל".
+  const mode = roundMode(), rnd = ROUND[mode].fn;
+  DEC = ROUND[mode].dec;
+  document.getElementById('roundHint').textContent = ROUND[mode].hint;
   let tDep = 0, tExempt = 0, tMuk = 0, body = '';
   rows.forEach(r => {
-    const dep = Math.round(r.dep);
-    const exempt = Math.round(r.exempt);   // exempt <= dep תמיד, והעיגול שומר על היחס
+    const dep = rnd(r.dep);
+    const exempt = rnd(r.exempt);   // exempt <= dep תמיד, והעיגול שומר על היחס
     const muk = dep - exempt;
     tDep += dep; tExempt += exempt; tMuk += muk;
     const crossTxt = r.cross === null ? 'אין תקרה'
@@ -456,17 +487,17 @@ function calculate() {
                    : nis(r.cross);
     body += '<tr class="comp">' +
       '<td><div class="comp-name">' + r.name + '</div><div class="comp-rule">' + r.rule + '</div></td>' +
-      '<td class="num">' + nis(dep) + '</td>' +
-      '<td class="num">' + nis(exempt) + '</td>' +
-      '<td class="num ' + (muk > 0 ? 'v-mukeret' : 'v-zero') + '">' + (muk > 0 ? nis(muk) : '0') + '</td>' +
+      '<td class="num">' + nisd(dep) + '</td>' +
+      '<td class="num">' + nisd(exempt) + '</td>' +
+      '<td class="num ' + (muk > 0.005 ? 'v-mukeret' : 'v-zero') + '">' + (muk > 0.005 ? nisd(muk) : '0') + '</td>' +
       '<td class="num">' + crossTxt + '</td>' +
       '</tr>';
   });
   body += '<tr class="total">' +
     '<td>סך הכל</td>' +
-    '<td class="num">' + nis(tDep) + '</td>' +
-    '<td class="num">' + nis(tExempt) + '</td>' +
-    '<td class="num ' + (tMuk > 0 ? 'v-mukeret' : 'v-zero') + '">' + (tMuk > 0 ? nis(tMuk) : '0') + '</td>' +
+    '<td class="num">' + nisd(tDep) + '</td>' +
+    '<td class="num">' + nisd(tExempt) + '</td>' +
+    '<td class="num ' + (tMuk > 0.005 ? 'v-mukeret' : 'v-zero') + '">' + (tMuk > 0.005 ? nisd(tMuk) : '0') + '</td>' +
     '<td></td></tr>';
 
   document.getElementById('resultTitle').textContent =
@@ -474,8 +505,8 @@ function calculate() {
   document.getElementById('mainBody').innerHTML = body;
 
   const pct = tDep > 0 ? (tMuk / tDep * 100) : 0;
-  document.getElementById('note').innerHTML = tMuk > 0
-    ? 'בשכר הזה נוצרת קצבה מוכרת של <strong>' + nis(tMuk) + '</strong> לחודש, שהם <strong>' +
+  document.getElementById('note').innerHTML = tMuk > 0.005
+    ? 'בשכר הזה נוצרת קצבה מוכרת של <strong>' + nisd(tMuk) + '</strong> לחודש, שהם <strong>' +
       pct.toFixed(1) + '%</strong> מסך ההפקדה. הכסף הזה ממוסה כבר היום, ובפרישה הקצבה שנובעת ממנו פטורה ממס מגיל 60. ' +
       'כל הסכום נשאר בקופה — "מוכרת" הוא סיווג לצורך מס, לא משיכה.'
     : 'בשכר הזה <strong>לא נוצרת קצבה מוכרת</strong> — כל ההפקדה נמצאת מתחת לתקרות ולכן פטורה ממס במועד ההפקדה.';

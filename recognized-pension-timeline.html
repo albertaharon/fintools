@@ -269,9 +269,9 @@
         <div class="field" style="margin-top:.8rem;">
           <label for="roundMode">שיטת עיגול <span style="font-weight:400;color:var(--muted);">(לבדיקה)</span></label>
           <select id="roundMode" class="calc-input">
-            <option value="component">לשקל — כל רכיב בכל חודש (ברירת מחדל)</option>
+            <option value="none" selected>ללא עיגול בחישוב — עיגול רק בתצוגה (ברירת מחדל)</option>
+            <option value="component">לשקל — כל רכיב בכל חודש</option>
             <option value="agorot">לאגורה — כל רכיב בכל חודש</option>
-            <option value="none">ללא עיגול בחישוב — עיגול רק בתצוגה</option>
           </select>
           <div class="field-hint" id="roundHint"></div>
         </div>
@@ -444,21 +444,23 @@ const MONTHS_SHORT = ['ינו','פבר','מרץ','אפר','מאי','יונ','י�
 
 const nis = n => '₪' + Math.round(n).toLocaleString('he-IL');
 
-/* ─────────────── rounding method (a debugging aid) ───────────────
-   component — each component of each month is rounded to a whole shekel, then the rounded numbers are summed (the original method)
+/* ─────────────── rounding method ───────────────
+   none      — (default) nothing is rounded in the calculation; only the display is rounded
+   component — each component is rounded to a whole shekel, then the rounded numbers are summed
    agorot    — same, but rounded to the agora
-   none      — nothing is rounded in the calculation; only the display is rounded
-   The result tables show agorot whenever the method is not 'component', so a rounding difference is visible.   */
+   Keep this block identical in recognized-pension.html, recognized-pension-timeline.html and recognized-pension-split.html.
+   The result tables show agorot whenever the method is not 'component', so a rounding difference is visible. */
 const ROUND = {
+  none: { fn: x => x, dec: 2,
+    hint: 'ברירת מחדל. הסכומים מחושבים במדויק ומעוגלים רק להצגה (לאגורה), ולכן הסך הכל הוא הערך המדויק.' },
   component: { fn: x => Math.round(x), dec: 0,
-    hint: 'כל רכיב מעוגל לשקל שלם ורק אחר כך מסכמים. חיבור השורות על המסך נותן בדיוק את הסך הכל, אבל הסך הכל עלול לסטות בשקלים בודדים מהערך המדויק.' },
+    hint: 'כל רכיב מעוגל לשקל שלם ורק אחר כך מסכמים. חיבור השורות על המסך נותן בדיוק את הסך הכל, אבל הסך הכל עלול לסטות בשקלים מהערך המדויק (בדרך כלל כלפי מעלה, כי חצי שקל מעוגל תמיד למעלה).' },
   agorot: { fn: x => Math.round(x * 100) / 100, dec: 2,
     hint: 'כל רכיב מעוגל לאגורה (כמו שמוסדות רושמים) ואז מסכמים. הסטייה מהערך המדויק קטנה בסדר גודל.' },
-  none: { fn: x => x, dec: 2,
-    hint: 'הסכומים מחושבים במדויק ומעוגלים רק להצגה (לאגורה). הסך הכל הוא הערך המדויק, וחיבור שורות מעוגלות עלול להיראות סוטה באגורות.' },
 };
-let DEC = 0;   // decimals used by the result tables for the current method
+let DEC = ROUND.none.dec;   // decimals the result tables use for the current method
 const nisd = n => '₪' + n.toLocaleString('he-IL', { minimumFractionDigits: DEC, maximumFractionDigits: DEC });
+function roundMode() { const m = document.getElementById('roundMode').value; return ROUND[m] ? m : 'none'; }
 const idx = (y, m) => y * 12 + (m - 1);              // absolute month index
 const per = (y, m) => String(m).padStart(2, '0') + '/' + y;
 
@@ -577,7 +579,7 @@ function monthRow(y, m, salary, rEmp, rEr, rSev, mode) {
   const sevDep    = rSev / 100 * salary;
   const sevExempt = Y.sev == null ? sevDep : Math.min(sevDep, rSev / 100 * Math.min(salary, Y.sev));
 
-  // ברירת המחדל: מעגלים כל רכיב פעם אחת ומסכמים מעוגלים, כדי שהשורות יסתכמו בדיוק לסך הכל (ראו ROUND)
+  // בשיטות העיגול (לשקל/לאגורה) מעגלים כל רכיב פעם אחת ומסכמים מעוגלים, כך שהשורות מסתכמות בדיוק לסך הכל (ראו ROUND)
   const eD = rnd(empDep), eE = rnd(empExempt);
   const rD = rnd(erDep),  rE = rnd(erExempt);
   const sD = rnd(sevDep), sE = rnd(sevExempt);
@@ -650,7 +652,7 @@ function calculate() {
     while (si < steps.length && steps[si].i <= i) { salary = steps[si].salary; si++; }
     path.push({ y: Math.floor(i / 12), m: i % 12 + 1, salary: salary });
   }
-  const mode = ROUND[el('roundMode').value] ? el('roundMode').value : 'component';
+  const mode = roundMode();
   const rowsFor = md => path.map(p => monthRow(p.y, p.m, p.salary, rEmp, rEr, rSev, md));
   const rows = rowsFor(mode);
   // the same period under every method, for the comparison table
@@ -751,7 +753,7 @@ function render(warns) {
 
   // rounding comparison: the same period under each method; the unrounded total is the reference
   const exact = L.cmp.find(c => c.mode === 'none');
-  const NAMES = { component: 'לשקל, כל רכיב בכל חודש', agorot: 'לאגורה, כל רכיב בכל חודש', none: 'ללא עיגול (ערך מדויק)' };
+  const NAMES = { none: 'ללא עיגול (ערך מדויק)', component: 'לשקל, כל רכיב בכל חודש', agorot: 'לאגורה, כל רכיב בכל חודש' };
   const d2 = v => (v > 0.005 ? '+' : v < -0.005 ? '−' : '') + Math.abs(v).toLocaleString('he-IL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   el('roundCmp').innerHTML = '<div class="ceil-title">השוואת שיטות עיגול לאותה תקופה</div><div class="table-wrap"><table class="ceilings"><thead><tr>' +
     '<th>שיטה</th><th>סה״כ קצבה מוכרת</th><th>הפרש מהמדויק</th><th>סה״כ הפקדות</th><th>הפרש מהמדויק</th></tr></thead><tbody>' +
