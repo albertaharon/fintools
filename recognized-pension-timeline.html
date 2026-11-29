@@ -449,16 +449,16 @@ const nis = n => '₪' + Math.round(n).toLocaleString('he-IL');
    component — each component is rounded to a whole shekel, then the rounded numbers are summed
    agorot    — same, but rounded to the agora
    Keep this block identical in recognized-pension.html, recognized-pension-timeline.html and recognized-pension-split.html.
-   The result tables show agorot whenever the method is not 'component', so a rounding difference is visible. */
+   The result tables always show whole shekels (the user's choice), whatever the method; the exact values stay in the model and the Excel export. */
 const ROUND = {
-  none: { fn: x => x, dec: 2,
-    hint: 'ברירת מחדל. הסכומים מחושבים במדויק ומעוגלים רק להצגה (לאגורה), ולכן הסך הכל הוא הערך המדויק.' },
+  none: { fn: x => x, dec: 0,
+    hint: 'ברירת מחדל. הסכומים מחושבים במדויק ומוצגים בשקלים שלמים, ולכן הסך הכל הוא הערך המדויק. חיבור השורות על המסך עלול לסטות משורת הסך הכל בשקל.' },
   component: { fn: x => Math.round(x), dec: 0,
     hint: 'כל רכיב מעוגל לשקל שלם ורק אחר כך מסכמים. חיבור השורות על המסך נותן בדיוק את הסך הכל, אבל הסך הכל עלול לסטות בשקלים מהערך המדויק (בדרך כלל כלפי מעלה, כי חצי שקל מעוגל תמיד למעלה).' },
-  agorot: { fn: x => Math.round(x * 100) / 100, dec: 2,
+  agorot: { fn: x => Math.round(x * 100) / 100, dec: 0,
     hint: 'כל רכיב מעוגל לאגורה (כמו שמוסדות רושמים) ואז מסכמים. הסטייה מהערך המדויק קטנה בסדר גודל.' },
 };
-let DEC = ROUND.none.dec;   // decimals the result tables use for the current method
+let DEC = 0;   // decimals the result tables show (always whole shekels)
 const nisd = n => '₪' + n.toLocaleString('he-IL', { minimumFractionDigits: DEC, maximumFractionDigits: DEC });
 function roundMode() { const m = document.getElementById('roundMode').value; return ROUND[m] ? m : 'none'; }
 const idx = (y, m) => y * 12 + (m - 1);              // absolute month index
@@ -690,7 +690,7 @@ function calculate() {
 
 /* ─────────────── rendering ─────────────── */
 function mukCell(v) {
-  return '<td class="num ' + (v > 0.005 ? 'v-mukeret' : 'v-zero') + '">' + (v > 0.005 ? nisd(v) : '0') + '</td>';
+  return '<td class="num ' + (v >= 0.5 ? 'v-mukeret' : 'v-zero') + '">' + (v >= 0.5 ? nisd(v) : '0') + '</td>';
 }
 
 function render(warns) {
@@ -744,7 +744,7 @@ function render(warns) {
     '<td class="num">' + (T.dep > 0 ? (T.muk / T.dep * 100).toFixed(1) : '0.0') + '%</td></tr>';
   el('mainBody').innerHTML = body;
 
-  el('note').innerHTML = T.muk > 0.005
+  el('note').innerHTML = T.muk >= 0.5
     ? 'לאורך התקופה נצברה קצבה מוכרת של <strong>' + nisd(T.muk) + '</strong> — ' +
       nisd(T.empMuk) + ' מתגמולי העובד, ' + nisd(T.erMuk) + ' מתגמולי המעסיק ו-' + nisd(T.sevMuk) + ' מהפיצויים. ' +
       'זהו סכום ההפקדות הנומינלי שכבר מוסה; הקצבה הנובעת ממנו — כולל הרווחים שנצברו עליו — פטורה ממס מגיל 60. ' +
@@ -754,12 +754,12 @@ function render(warns) {
   // rounding comparison: the same period under each method; the unrounded total is the reference
   const exact = L.cmp.find(c => c.mode === 'none');
   const NAMES = { none: 'ללא עיגול (ערך מדויק)', component: 'לשקל, כל רכיב בכל חודש', agorot: 'לאגורה, כל רכיב בכל חודש' };
-  const d2 = v => (v > 0.005 ? '+' : v < -0.005 ? '−' : '') + Math.abs(v).toLocaleString('he-IL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const d2 = v => (v >= 0.5 ? '+' : v <= -0.5 ? '−' : '') + Math.abs(v).toLocaleString('he-IL', { maximumFractionDigits: 0 });
   el('roundCmp').innerHTML = '<div class="ceil-title">השוואת שיטות עיגול לאותה תקופה</div><div class="table-wrap"><table class="ceilings"><thead><tr>' +
     '<th>שיטה</th><th>סה״כ קצבה מוכרת</th><th>הפרש מהמדויק</th><th>סה״כ הפקדות</th><th>הפרש מהמדויק</th></tr></thead><tbody>' +
     L.cmp.map(c => '<tr' + (c.mode === L.mode ? ' style="font-weight:700"' : '') + '><td>' + NAMES[c.mode] + (c.mode === L.mode ? ' ◂ מוצגת' : '') + '</td>' +
-      '<td>₪' + c.muk.toLocaleString('he-IL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td><td>' + d2(c.muk - exact.muk) + '</td>' +
-      '<td>₪' + c.dep.toLocaleString('he-IL', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '</td><td>' + d2(c.dep - exact.dep) + '</td></tr>').join('') +
+      '<td>₪' + c.muk.toLocaleString('he-IL', { maximumFractionDigits: 0 }) + '</td><td>' + d2(c.muk - exact.muk) + '</td>' +
+      '<td>₪' + c.dep.toLocaleString('he-IL', { maximumFractionDigits: 0 }) + '</td><td>' + d2(c.dep - exact.dep) + '</td></tr>').join('') +
     '</tbody></table></div>';
 
   // ceilings actually used

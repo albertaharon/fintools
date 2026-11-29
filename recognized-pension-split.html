@@ -443,16 +443,16 @@ const nis = n => '₪' + Math.round(n).toLocaleString('he-IL');
    component — each component is rounded to a whole shekel, then the rounded numbers are summed
    agorot    — same, but rounded to the agora
    Keep this block identical in recognized-pension.html, recognized-pension-timeline.html and recognized-pension-split.html.
-   The result tables show agorot whenever the method is not 'component', so a rounding difference is visible. */
+   The result tables always show whole shekels (the user's choice), whatever the method; the exact values stay in the model and the Excel export. */
 const ROUND = {
-  none: { fn: x => x, dec: 2,
-    hint: 'ברירת מחדל. הסכומים מחושבים במדויק ומעוגלים רק להצגה (לאגורה), ולכן הסך הכל הוא הערך המדויק.' },
+  none: { fn: x => x, dec: 0,
+    hint: 'ברירת מחדל. הסכומים מחושבים במדויק ומוצגים בשקלים שלמים, ולכן הסך הכל הוא הערך המדויק. חיבור השורות על המסך עלול לסטות משורת הסך הכל בשקל.' },
   component: { fn: x => Math.round(x), dec: 0,
     hint: 'כל רכיב מעוגל לשקל שלם ורק אחר כך מסכמים. חיבור השורות על המסך נותן בדיוק את הסך הכל, אבל הסך הכל עלול לסטות בשקלים מהערך המדויק (בדרך כלל כלפי מעלה, כי חצי שקל מעוגל תמיד למעלה).' },
-  agorot: { fn: x => Math.round(x * 100) / 100, dec: 2,
+  agorot: { fn: x => Math.round(x * 100) / 100, dec: 0,
     hint: 'כל רכיב מעוגל לאגורה (כמו שמוסדות רושמים) ואז מסכמים. הסטייה מהערך המדויק קטנה בסדר גודל.' },
 };
-let DEC = ROUND.none.dec;   // decimals the result tables use for the current method
+let DEC = 0;   // decimals the result tables show (always whole shekels)
 const nisd = n => '₪' + n.toLocaleString('he-IL', { minimumFractionDigits: DEC, maximumFractionDigits: DEC });
 function roundMode() { const m = document.getElementById('roundMode').value; return ROUND[m] ? m : 'none'; }
 
@@ -719,16 +719,16 @@ function render(warns) {
   el('compBody').innerHTML = comps.map(c => {
     const d = c[1] - c[2];
     return '<tr><td><strong>' + c[0] + '</strong></td>' +
-      '<td class="num ' + (c[1] > 0.005 ? 'v-ok' : 'v-zero') + '">' + nisd(c[1]) + '</td>' +
-      '<td class="num ' + (c[2] > 0.005 ? '' : 'v-zero') + '">' + nisd(c[2]) + '</td>' +
-      '<td class="num ' + (d > 0.005 ? 'v-bad' : 'v-zero') + '">' + (d > 0.005 ? '−' + nisd(d) : '0') + '</td>' +
-      '<td class="num">' + (c[1] > 0.005 ? pctOf(d, c[1]).toFixed(0) + '%' : '—') + '</td>' +
-      '<td style="font-size:.78rem;color:var(--muted);">' + (c[1] > 0.005 ? c[3] : 'לא נוצרה קצבה מוכרת בתרחיש הזה') + '</td></tr>';
+      '<td class="num ' + (c[1] >= 0.5 ? 'v-ok' : 'v-zero') + '">' + nisd(c[1]) + '</td>' +
+      '<td class="num ' + (c[2] >= 0.5 ? '' : 'v-zero') + '">' + nisd(c[2]) + '</td>' +
+      '<td class="num ' + (d >= 0.5 ? 'v-bad' : 'v-zero') + '">' + (d >= 0.5 ? '−' + nisd(d) : '0') + '</td>' +
+      '<td class="num">' + (c[1] >= 0.5 ? pctOf(d, c[1]).toFixed(0) + '%' : '—') + '</td>' +
+      '<td style="font-size:.78rem;color:var(--muted);">' + (c[1] >= 0.5 ? c[3] : 'לא נוצרה קצבה מוכרת בתרחיש הזה') + '</td></tr>';
   }).join('') +
   '<tr class="gtotal"><td>סך הכל</td>' +
     '<td class="num v-ok">' + nisd(T.full.muk) + '</td>' +
     '<td class="num">' + nisd(T.split.muk) + '</td>' +
-    '<td class="num v-bad">' + (lost > 0.005 ? '−' + nisd(lost) : '0') + '</td>' +
+    '<td class="num v-bad">' + (lost >= 0.5 ? '−' + nisd(lost) : '0') + '</td>' +
     '<td class="num">' + lostPct.toFixed(0) + '%</td><td></td></tr>';
 
   // year table
@@ -740,22 +740,22 @@ function render(warns) {
       '<td><span class="caret">▸</span>' + g.y + ' <span style="font-weight:400;color:var(--muted);font-size:.8rem;">(' + g.months.length + ' ח׳)</span></td>' +
       '<td class="num">' + sal + '</td>' +
       '<td class="num">' + nisd(g.full.dep) + '</td>' +
-      '<td class="num ' + (g.full.muk > 0.005 ? 'v-ok' : 'v-zero') + '">' + nisd(g.full.muk) + '</td>' +
+      '<td class="num ' + (g.full.muk >= 0.5 ? 'v-ok' : 'v-zero') + '">' + nisd(g.full.muk) + '</td>' +
       '<td class="num">' + pctOf(g.full.muk, g.full.dep).toFixed(1) + '%</td>' +
-      '<td class="num ' + (g.split.muk > 0.005 ? '' : 'v-zero') + '">' + nisd(g.split.muk) + '</td>' +
+      '<td class="num ' + (g.split.muk >= 0.5 ? '' : 'v-zero') + '">' + nisd(g.split.muk) + '</td>' +
       '<td class="num">' + pctOf(g.split.muk, g.full.dep).toFixed(1) + '%</td>' +
-      '<td class="num ' + (d > 0.005 ? 'v-bad' : 'v-zero') + '">' + (d > 0.005 ? '−' + nisd(d) : '0') + '</td></tr>';
+      '<td class="num ' + (d >= 0.5 ? 'v-bad' : 'v-zero') + '">' + (d >= 0.5 ? '−' + nisd(d) : '0') + '</td></tr>';
     g.months.forEach(r => {
       const dm = r.full.muk - r.split.muk;
       body += '<tr class="mo y-' + g.y + '" hidden>' +
         '<td>' + MONTHS_SHORT[r.m - 1] + ' ' + r.y + '</td>' +
         '<td class="num">' + nisd(r.salary) + '</td>' +
         '<td class="num">' + nisd(r.full.dep) + '</td>' +
-        '<td class="num ' + (r.full.muk > 0.005 ? 'v-ok' : 'v-zero') + '">' + nisd(r.full.muk) + '</td>' +
+        '<td class="num ' + (r.full.muk >= 0.5 ? 'v-ok' : 'v-zero') + '">' + nisd(r.full.muk) + '</td>' +
         '<td class="num">' + pctOf(r.full.muk, r.full.dep).toFixed(1) + '%</td>' +
-        '<td class="num ' + (r.split.muk > 0.005 ? '' : 'v-zero') + '">' + nisd(r.split.muk) + '</td>' +
+        '<td class="num ' + (r.split.muk >= 0.5 ? '' : 'v-zero') + '">' + nisd(r.split.muk) + '</td>' +
         '<td class="num">' + pctOf(r.split.muk, r.full.dep).toFixed(1) + '%</td>' +
-        '<td class="num ' + (dm > 0.005 ? 'v-bad' : 'v-zero') + '">' + (dm > 0.005 ? '−' + nisd(dm) : '0') + '</td></tr>';
+        '<td class="num ' + (dm >= 0.5 ? 'v-bad' : 'v-zero') + '">' + (dm >= 0.5 ? '−' + nisd(dm) : '0') + '</td></tr>';
     });
   });
   body += '<tr class="gtotal"><td>סך הכל</td><td class="num">—</td>' +
@@ -764,10 +764,10 @@ function render(warns) {
     '<td class="num">' + pctOf(T.full.muk, T.full.dep).toFixed(1) + '%</td>' +
     '<td class="num">' + nisd(T.split.muk) + '</td>' +
     '<td class="num">' + pctOf(T.split.muk, T.full.dep).toFixed(1) + '%</td>' +
-    '<td class="num v-bad">' + (lost > 0.005 ? '−' + nisd(lost) : '0') + '</td></tr>';
+    '<td class="num v-bad">' + (lost >= 0.5 ? '−' + nisd(lost) : '0') + '</td></tr>';
   el('mainBody').innerHTML = body;
 
-  el('note').innerHTML = lost > 0.005
+  el('note').innerHTML = lost >= 0.5
     ? 'בכל שנה בטבלה, העמודה הירוקה היא מה ש<strong>אמור</strong> להירשם והעמודה שלידה היא מה שנרשם ' +
       'כשכל קופה מחשבת לעצמה. ההפרש אינו כסף שאבד — <strong>הכסף כולו בקופה</strong>. מה שאבד הוא ' +
       '<strong>הסיווג</strong>, וכתוצאה מכך הפטור ממס על הקצבה שתנבע ממנו בגיל 60.'

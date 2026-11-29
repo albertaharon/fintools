@@ -371,16 +371,16 @@ const nis1 = n => '₪' + n.toLocaleString('he-IL', { maximumFractionDigits: 0 }
    component — each component is rounded to a whole shekel, then the rounded numbers are summed
    agorot    — same, but rounded to the agora
    Keep this block identical in recognized-pension.html, recognized-pension-timeline.html and recognized-pension-split.html.
-   The result tables show agorot whenever the method is not 'component', so a rounding difference is visible. */
+   The result tables always show whole shekels (the user's choice), whatever the method; the exact values stay in the model and the Excel export. */
 const ROUND = {
-  none: { fn: x => x, dec: 2,
-    hint: 'ברירת מחדל. הסכומים מחושבים במדויק ומעוגלים רק להצגה (לאגורה), ולכן הסך הכל הוא הערך המדויק.' },
+  none: { fn: x => x, dec: 0,
+    hint: 'ברירת מחדל. הסכומים מחושבים במדויק ומוצגים בשקלים שלמים, ולכן הסך הכל הוא הערך המדויק. חיבור השורות על המסך עלול לסטות משורת הסך הכל בשקל.' },
   component: { fn: x => Math.round(x), dec: 0,
     hint: 'כל רכיב מעוגל לשקל שלם ורק אחר כך מסכמים. חיבור השורות על המסך נותן בדיוק את הסך הכל, אבל הסך הכל עלול לסטות בשקלים מהערך המדויק (בדרך כלל כלפי מעלה, כי חצי שקל מעוגל תמיד למעלה).' },
-  agorot: { fn: x => Math.round(x * 100) / 100, dec: 2,
+  agorot: { fn: x => Math.round(x * 100) / 100, dec: 0,
     hint: 'כל רכיב מעוגל לאגורה (כמו שמוסדות רושמים) ואז מסכמים. הסטייה מהערך המדויק קטנה בסדר גודל.' },
 };
-let DEC = ROUND.none.dec;   // decimals the result tables use for the current method
+let DEC = 0;   // decimals the result tables show (always whole shekels)
 const nisd = n => '₪' + n.toLocaleString('he-IL', { minimumFractionDigits: DEC, maximumFractionDigits: DEC });
 function roundMode() { const m = document.getElementById('roundMode').value; return ROUND[m] ? m : 'none'; }
 
@@ -489,7 +489,7 @@ function calculate() {
       '<td><div class="comp-name">' + r.name + '</div><div class="comp-rule">' + r.rule + '</div></td>' +
       '<td class="num">' + nisd(dep) + '</td>' +
       '<td class="num">' + nisd(exempt) + '</td>' +
-      '<td class="num ' + (muk > 0.005 ? 'v-mukeret' : 'v-zero') + '">' + (muk > 0.005 ? nisd(muk) : '0') + '</td>' +
+      '<td class="num ' + (muk >= 0.5 ? 'v-mukeret' : 'v-zero') + '">' + (muk >= 0.5 ? nisd(muk) : '0') + '</td>' +
       '<td class="num">' + crossTxt + '</td>' +
       '</tr>';
   });
@@ -497,7 +497,7 @@ function calculate() {
     '<td>סך הכל</td>' +
     '<td class="num">' + nisd(tDep) + '</td>' +
     '<td class="num">' + nisd(tExempt) + '</td>' +
-    '<td class="num ' + (tMuk > 0.005 ? 'v-mukeret' : 'v-zero') + '">' + (tMuk > 0.005 ? nisd(tMuk) : '0') + '</td>' +
+    '<td class="num ' + (tMuk >= 0.5 ? 'v-mukeret' : 'v-zero') + '">' + (tMuk >= 0.5 ? nisd(tMuk) : '0') + '</td>' +
     '<td></td></tr>';
 
   document.getElementById('resultTitle').textContent =
@@ -505,7 +505,7 @@ function calculate() {
   document.getElementById('mainBody').innerHTML = body;
 
   const pct = tDep > 0 ? (tMuk / tDep * 100) : 0;
-  document.getElementById('note').innerHTML = tMuk > 0.005
+  document.getElementById('note').innerHTML = tMuk >= 0.5
     ? 'בשכר הזה נוצרת קצבה מוכרת של <strong>' + nisd(tMuk) + '</strong> לחודש, שהם <strong>' +
       pct.toFixed(1) + '%</strong> מסך ההפקדה. הכסף הזה ממוסה כבר היום, ובפרישה הקצבה שנובעת ממנו פטורה ממס מגיל 60. ' +
       'כל הסכום נשאר בקופה — "מוכרת" הוא סיווג לצורך מס, לא משיכה.'
