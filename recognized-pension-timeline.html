@@ -266,6 +266,11 @@
           <br><strong>שיעור הפיצויים נעול על 8.33%</strong> — השיעור המלא (1/12). הפטור נקבע לפי השיעור
           הסטטוטורי ולא לפי מה שמופקד בפועל.
         </div>
+        <div class="field" style="margin-top:.8rem;">
+          <label for="realRate">תשואה שנתית ריאלית להערכת הצבירה (%)</label>
+          <input type="text" inputmode="decimal" id="realRate" value="4.5" class="calc-input">
+          <div class="field-hint">משמשת רק להערכת הצבירה הנוכחית, ואינה משפיעה על חישוב הקצבה המוכרת. נטו, אחרי דמי ניהול.</div>
+        </div>
         <button class="btn btn-full" id="calcBtn" type="button" style="margin-top:.4rem;">חשב</button>
       </div>
     </aside>
@@ -277,6 +282,8 @@
         <div class="result-title" id="resultTitle">—</div>
 
         <div class="kpis" id="kpis"></div>
+
+        <div id="accum"></div>
 
         <div class="tbl-actions">
           <button class="btn btn-sec btn-sm" id="expandAll" type="button">הרחב הכל</button>
@@ -329,7 +336,7 @@
 
           <p><strong>הסכומים נומינליים ואינם צמודים.</strong> הטבלה מסכמת שקלים של שנים שונות זה לצד זה,
           בדיוק כפי שרשות המסים והקופה עוקבות אחרי יתרת "התשלומים הפטורים" — לפי סכום ההפקדה הנומינלי.
-          הרווחים שנצברו על הכסף נספחים לרכיב בנפרד ואינם מחושבים כאן.</p>
+          הרווחים שנצברו על הכסף נספחים לרכיב בנפרד ואינם נכללים בטבלה. בנפרד, מעל הטבלה, מוצגת הערכה שמרנית של הצבירה הנוכחית לפי תשואה ריאלית שהמשתמש מזין.</p>
 
           <p><strong>המחשבון מראה מה <em>אמור</em> להיות מסווג כקצבה מוכרת — לא בהכרח מה שדווח בפועל.</strong>
           הסיווג נקבע במערכת השכר של המעסיק ומדווח לקופה דרך <em>ממשק מעסיקים</em>, בשדות "תשלומים פטורים"
@@ -418,6 +425,7 @@ const YEARS = {
   2025: { avg: 13316, ceil: 33290, sev: 44100, empAvg: 12536 },
   2026: { avg: 13769, ceil: 34423, sev: 45600 },
 };
+const MAX_REAL_RATE = 30, MIN_REAL_RATE = -20;   // sanity limits for the real-return field
 const MAX_EMP_RATE = 7;    // המרבי לפי סעיף 22
 const MAX_ER_RATE  = 7.5;  // מעליו ההפקדה נזקפת כהכנסה
 const SEV_RATE     = 8.33; // נעול
@@ -645,7 +653,23 @@ function calculate() {
   years.forEach(g => { T.empMuk += g.empMuk; T.erMuk += g.erMuk; T.sevMuk += g.sevMuk;
                        T.muk += g.muk; T.dep += g.dep; T.exempt += g.exempt; });
 
-  LAST = { rows: rows, years: years, T: T, sIdx: sIdx, eIdx: eIdx,
+  // ── הערכת הצבירה הנוכחית: כל הפקדה חודשית (בסוף החודש) צומחת בתשואה ריאלית חודשית מצטברת עד סוף התקופה.
+  // ההפקדות ההיסטוריות נומינליות ולא מוצמדות למדד, ולכן זו הערכה שמרנית ולא ערך בשקלי היום.
+  let realRate = num('realRate');
+  if (realRate > MAX_REAL_RATE) { realRate = MAX_REAL_RATE; el('realRate').value = String(MAX_REAL_RATE); warns.push('התשואה הריאלית הוגבלה ל-' + MAX_REAL_RATE + '%.'); }
+  if (realRate < MIN_REAL_RATE) { realRate = MIN_REAL_RATE; el('realRate').value = String(MIN_REAL_RATE); warns.push('התשואה הריאלית הוגבלה ל-' + MIN_REAL_RATE + '%.'); }
+  const gm = Math.pow(1 + realRate / 100, 1 / 12) - 1;
+  const comps = { emp: { dep: 0, muk: 0, bDep: 0, bMuk: 0 }, er: { dep: 0, muk: 0, bDep: 0, bMuk: 0 }, sev: { dep: 0, muk: 0, bDep: 0, bMuk: 0 } };
+  rows.forEach((r, k) => {
+    const f = Math.pow(1 + gm, rows.length - 1 - k);          // months from this deposit to the end of the period
+    [['emp', r.empDep, r.empMuk], ['er', r.erDep, r.erMuk], ['sev', r.sevDep, r.sevMuk]].forEach(c => {
+      const o = comps[c[0]]; o.dep += c[1]; o.muk += c[2]; o.bDep += c[1] * f; o.bMuk += c[2] * f;
+    });
+  });
+  const acc = { rate: realRate, comps: comps, dep: 0, muk: 0, bDep: 0, bMuk: 0 };
+  Object.keys(comps).forEach(k => { acc.dep += comps[k].dep; acc.muk += comps[k].muk; acc.bDep += comps[k].bDep; acc.bMuk += comps[k].bMuk; });
+
+  LAST = { acc: acc, rows: rows, years: years, T: T, sIdx: sIdx, eIdx: eIdx,
            rEmp: rEmp, rEr: rEr, rSev: rSev, startSalary: startSalary };
 
   render(warns);
@@ -676,6 +700,22 @@ function render(warns) {
     kpi('סה״כ הפקדות לתקופה', nis(T.dep), 'שלושת הרכיבים יחד', true) +
     kpi('סה״כ פטור במועד ההפקדה', nis(T.exempt), 'לא ממוסה היום', true) +
     kpi('שיעור המוכרת מההפקדה', pct.toFixed(1) + '%', 'ממוצע על פני התקופה');
+
+  // הערכת הצבירה הנוכחית (שמרנית)
+  const A = L.acc, rowsAcc = [['תגמולי עובד', A.comps.emp], ['תגמולי מעסיק', A.comps.er], ['פיצויים', A.comps.sev]];
+  el('accum').innerHTML =
+    '<div class="ceil-title" style="margin-top:0;">הערכת הצבירה הנוכחית — בתשואה ריאלית של ' + A.rate + '% בשנה</div>' +
+    '<div class="kpis" style="grid-template-columns:repeat(3,1fr);">' +
+      kpi('צבירה משוערת כוללת', nis(A.bDep), 'כל ההפקדות, כולל רווח', true) +
+      kpi('מזה צבירה של הקצבה המוכרת', nis(A.bMuk), 'ההפקדות המוכרות וצמיחתן') +
+      kpi('רווח ריאלי משוער', nis(A.bDep - A.dep), 'מעבר לסכום ההפקדות', true) +
+    '</div>' +
+    '<div class="table-wrap"><table class="ceilings"><thead><tr><th>רכיב</th><th>הפקדות</th><th>צבירה משוערת</th><th>מזה מוכרת (הפקדות)</th><th>מזה מוכרת (צבירה)</th></tr></thead><tbody>' +
+    rowsAcc.map(c => '<tr><td>' + c[0] + '</td><td>' + nis(c[1].dep) + '</td><td>' + nis(c[1].bDep) + '</td><td>' + nis(c[1].muk) + '</td><td>' + nis(c[1].bMuk) + '</td></tr>').join('') +
+    '<tr style="font-weight:700"><td>סך הכל</td><td>' + nis(A.dep) + '</td><td>' + nis(A.bDep) + '</td><td>' + nis(A.muk) + '</td><td>' + nis(A.bMuk) + '</td></tr>' +
+    '</tbody></table></div>' +
+    '<div class="note" style="margin-bottom:1.4rem;"><strong>הערכה שמרנית.</strong> ההפקדות ההיסטוריות מחושבות בשקלי התקופה, ללא הצמדה למדד, ולכן הצבירה נמוכה מערכה בשקלי היום. ' +
+    'כל הפקדה צומחת מהחודש שאחרי ההפקדה עד סוף התקופה, בתשואה חודשית מצטברת. התשואה הריאלית נטו, אחרי דמי ניהול; בפועל התשואה משתנה משנה לשנה, ויכול להיות הבדל בין רכיבים ובין מסלולים.</div>';
 
   let body = '';
   L.years.forEach(g => {
@@ -953,6 +993,10 @@ el('exportXlsx').addEventListener('click', () => {
   aoa.push([H('נתוני החישוב')]);
   aoa.push(['תקופה', p(L.sIdx) + ' – ' + p(L.eIdx)]);
   aoa.push(['שכר התחלתי', N(L.startSalary)]);
+  const A = L.acc;
+  aoa.push(['הערכת צבירה (שמרנית)', 'תשואה ריאלית ' + A.rate + '% בשנה, צמיחה חודשית מצטברת, הפקדה בסוף החודש, ללא הצמדה למדד']);
+  aoa.push(['צבירה משוערת כוללת', N(A.bDep)]);
+  aoa.push(['מזה צבירה של הקצבה המוכרת', N(A.bMuk)]);
   aoa.push(['שיעורי הפקדה', L.rEmp + '% עובד / ' + L.rEr + '% מעסיק / ' + L.rSev + '% פיצויים']);
   aoa.push(['הערה', 'סכומים נומינליים בש״ח, ללא הצמדה וללא רווחים. הפטור מחושב לפי השיעורים ' +
                     'הסטטוטוריים (7% עובד, 7.5% מעסיק) ולא לפי שיעור ההפקדה בפועל.']);
