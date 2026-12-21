@@ -613,12 +613,12 @@ function shortName(name) {
 function updateKPIs(funds, rangeLbl) {
   document.getElementById('kpiCount').textContent = funds.length;
   const avgCum = funds.reduce((s, f) => s + f.totalCum, 0) / funds.length;
-  document.getElementById('kpiAvgCum').textContent = avgCum.toFixed(1) + '%';
+  document.getElementById('kpiAvgCum').textContent = avgCum.toFixed(2) + '%';
   document.getElementById('kpiAvgCumSub').textContent = rangeLbl;
   const best = funds[0], worst = funds[funds.length - 1];
-  document.getElementById('kpiBest').textContent = best.totalCum.toFixed(1) + '%';
+  document.getElementById('kpiBest').textContent = best.totalCum.toFixed(2) + '%';
   document.getElementById('kpiBestSub').textContent = shortName(best.name);
-  document.getElementById('kpiWorst').textContent = worst.totalCum.toFixed(1) + '%';
+  document.getElementById('kpiWorst').textContent = worst.totalCum.toFixed(2) + '%';
   document.getElementById('kpiWorstSub').textContent = shortName(worst.name);
 }
 
@@ -668,7 +668,7 @@ function renderCumLineChart(funds, keys, labelFn, dataFn) {
       interaction: { mode: 'index', intersect: false },
       plugins: {
         legend: { position: 'bottom', labels: { font: { family: 'Heebo', size: 11 }, boxWidth: 12 } },
-        tooltip: { callbacks: { label: c => ' ' + c.dataset.label + ': ' + (c.parsed.y !== null ? c.parsed.y.toFixed(1) + '%' : '—') } },
+        tooltip: { callbacks: { label: c => ' ' + c.dataset.label + ': ' + (c.parsed.y !== null ? c.parsed.y.toFixed(2) + '%' : '—') } },
       },
       scales: {
         x: { ticks: { font: { family: 'Heebo', size: 10 }, maxRotation: 45, maxTicksLimit: 24 }, grid: { display: false } },
@@ -722,7 +722,7 @@ function renderYearlyTable(funds, years) {
     });
     const clsCum = f.totalCum >= 0 ? 'v-green' : 'v-red';
     const hlCum = bestCC === f.code ? ' winner' : worstCC === f.code ? ' loser' : '';
-    body += '<td class="' + clsCum + hlCum + '" style="font-weight:700;">' + f.totalCum.toFixed(1) + '%</td>';
+    body += '<td class="' + clsCum + hlCum + '" style="font-weight:700;">' + f.totalCum.toFixed(2) + '%</td>';
     body += '</tr>';
   });
   document.getElementById('tableBody').innerHTML = body;
@@ -771,7 +771,7 @@ function renderMonthlyTable(funds, periods) {
     });
     const clsCum = f.totalCum >= 0 ? 'v-green' : 'v-red';
     const hlCum = bestCC === f.code ? ' winner' : worstCC === f.code ? ' loser' : '';
-    body += '<td class="' + clsCum + hlCum + '" style="font-weight:700;">' + f.totalCum.toFixed(1) + '%</td>';
+    body += '<td class="' + clsCum + hlCum + '" style="font-weight:700;">' + f.totalCum.toFixed(2) + '%</td>';
     body += '</tr>';
   });
   document.getElementById('tableBody').innerHTML = body;
