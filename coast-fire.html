@@ -350,6 +350,19 @@ function fireNumber(monthlyIncome, taxPct, swrPct, factor) {
   return (gross * 12) / (swrPct / 100);                    // SWR: annual / rate
 }
 
+// Hebrew plural forms: 1 שנה / 2 שנתיים / 3+ שנים, and the same for months
+const unit = (n, one, two, many) => n === 1 ? one : n === 2 ? two : n + ' ' + many;
+function durText(totalMonths) {
+  const y = Math.floor(totalMonths / 12), m = totalMonths % 12;
+  const ys = y ? unit(y, 'שנה', 'שנתיים', 'שנים') : '', ms = m ? unit(m, 'חודש', 'חודשיים', 'חודשים') : '';
+  return ys && ms ? ys + (/^\d/.test(ms) ? ' ו-' : ' ו') + ms : (ys || ms || '0 חודשים');   // "וחודש" but "ו-4 חודשים"
+}
+// an age that is not a whole year: 40 and 4 months
+function ageText(baseAge, totalMonths) {
+  const a = baseAge + Math.floor(totalMonths / 12), m = totalMonths % 12;
+  return m === 0 ? String(a) : m === 1 ? a + ' וחודש' : m === 2 ? a + ' וחודשיים' : a + ' ו-' + m + ' חודשים';
+}
+
 const MAX_RETIRE_AGE = 70;   // the age the table runs to, and the hard cap on the input
 
 function calculate() {
@@ -410,13 +423,16 @@ function calculate() {
   // coast requirement at a given age = FIRE discounted back to that age
   function coastReqAtAge(age) { return fire / Math.pow(1 + r, Math.max(0, retireAge - age)); }
 
-  // Coast FIRE age: earliest age where savings >= coast requirement
-  let coastAge = null;
+  // Coast FIRE point: earliest month where savings >= coast requirement
+  // Searched month by month, so the answer is "5 years and 4 months", not the next whole year
+  // (a whole-year search overstates the surplus: by the first whole age the savings can be well past the target).
+  let coastMonths = null;
   if (current >= coastToday) {
-    coastAge = currentAge;
+    coastMonths = 0;
   } else {
-    for (let age = currentAge; age <= retireAge; age++) {
-      if (savingsAfter(age - currentAge) >= coastReqAtAge(age) - 0.5) { coastAge = age; break; }
+    for (let k = 1; k <= n * 12; k++) {
+      const t = k / 12;
+      if (savingsAfter(t) >= coastReqAtAge(currentAge + t) - 0.5) { coastMonths = k; break; }
     }
   }
 
@@ -430,12 +446,12 @@ function calculate() {
 
   const ageEl = document.getElementById('resAge');
   const ageSub = document.getElementById('resAgeSub');
-  if (coastAge === currentAge) {
+  if (coastMonths === 0) {
     ageEl.textContent = 'עכשיו'; ageSub.textContent = 'כבר הגעת ל-Coast FIRE';
-  } else if (coastAge === null) {
+  } else if (coastMonths === null) {
     ageEl.textContent = 'לא עד הפרישה'; ageSub.textContent = 'ההפקדה הנוכחית אינה מספיקה';
   } else {
-    ageEl.textContent = coastAge; ageSub.textContent = `בעוד ${coastAge - currentAge} שנים (בהפקדה הנוכחית)`;
+    ageEl.textContent = ageText(currentAge, coastMonths); ageSub.textContent = `בעוד ${durText(coastMonths)} (בהפקדה הנוכחית)`;
   }
 
   // ── verdict banner ──
@@ -448,30 +464,32 @@ function calculate() {
   } else {
     const lump = -gap;
     v.className = 'verdict no';
-    const ageTxt = coastAge === null
+    const ageTxt = coastMonths === null
       ? `בקצב ההפקדה הנוכחי (${fmtNIS.format(monthly)}/חודש) לא תגיע ל-Coast FIRE עד גיל הפרישה — כדאי להגדיל את ההפקדה.`
-      : `בקצב ההפקדה הנוכחי תגיע ל-Coast FIRE בגיל <strong>${coastAge}</strong>.`;
+      : `בקצב ההפקדה הנוכחי תגיע ל-Coast FIRE בגיל <strong>${ageText(currentAge, coastMonths)}</strong>, בעוד ${durText(coastMonths)}.`;
     v.innerHTML = `<div class="verdict-title">עדיין לא ב-Coast FIRE</div>
       <div class="verdict-sub">חסרים <strong>${fmtNIS.format(lump)}</strong> כדי לשוט מהיום (סכום חד-פעמי שיביא אותך למספר ה-COAST). ${ageTxt}</div>`;
   }
 
-  renderChart(currentAge, retireAge, savingsAfter, coastReqAtAge, fire, coastAge);
+  renderChart(currentAge, retireAge, savingsAfter, coastReqAtAge, fire, coastMonths);
   renderTable(currentAge, retireAge, current, income, tax, swr, factor, r);
 }
 
-function renderChart(currentAge, retireAge, savingsAfter, coastReqAtAge, fire, coastAge) {
+function renderChart(currentAge, retireAge, savingsAfter, coastReqAtAge, fire, coastMonths) {
   const ctx = document.getElementById('chart').getContext('2d');
   if (chart) chart.destroy();
-  const ages = [];
-  for (let a = currentAge; a <= retireAge; a++) ages.push(a);
-  const savings = ages.map(a => savingsAfter(a - currentAge));
+  // one point per month (so the Coast point can fall between two birthdays); only whole ages get a tick label
+  const months = [];
+  for (let k = 0; k <= (retireAge - currentAge) * 12; k++) months.push(k);
+  const ages = months.map(k => currentAge + k / 12);
+  const savings = months.map(k => savingsAfter(k / 12));
   const coastReq = ages.map(a => coastReqAtAge(a));
-  const marker = ages.map(a => (coastAge !== null && a === coastAge) ? savingsAfter(a - currentAge) : null);
+  const marker = months.map(k => (coastMonths !== null && k === coastMonths) ? savingsAfter(k / 12) : null);
 
   chart = new Chart(ctx, {
     type: 'line',
     data: {
-      labels: ages,
+      labels: months,
       datasets: [
         { label: 'הצבירה הצפויה', data: savings, borderColor: '#1a7a4a', backgroundColor: 'rgba(26,122,74,0.10)', fill: true, borderWidth: 2.5, pointRadius: 0, tension: 0.25 },
         { label: 'יעד COAST לפי גיל', data: coastReq, borderColor: '#2563eb', borderDash: [6, 4], fill: false, borderWidth: 2, pointRadius: 0, tension: 0.25 },
@@ -487,19 +505,19 @@ function renderChart(currentAge, retireAge, savingsAfter, coastReqAtAge, fire, c
           labels: {
             font: { family: 'Heebo' },
             // hide the marker entry when there is no coast point to show
-            filter: item => item.text !== 'הגעת ל-Coast' || coastAge !== null,
+            filter: item => item.text !== 'הגעת ל-Coast' || coastMonths !== null,
           },
         },
         tooltip: {
           filter: c => c.parsed.y != null,
           callbacks: {
-            title: items => 'גיל ' + items[0].label,
+            title: items => 'גיל ' + ageText(currentAge, items[0].dataIndex),
             label: c => ' ' + c.dataset.label + ': ' + fmtNIS.format(c.parsed.y),
           },
         },
       },
       scales: {
-        x: { title: { display: true, text: 'גיל', font: { family: 'Heebo' } }, ticks: { font: { family: 'Heebo', size: 11 } }, grid: { color: 'rgba(0,0,0,.04)' } },
+        x: { title: { display: true, text: 'גיל', font: { family: 'Heebo' } }, ticks: { font: { family: 'Heebo', size: 11 }, autoSkip: false, maxRotation: 0, callback: (v, i) => i % 12 === 0 ? currentAge + i / 12 : '' }, grid: { color: c => c.index % 12 === 0 ? 'rgba(0,0,0,.04)' : 'transparent' } },
         y: { ticks: { font: { family: 'Heebo', size: 11 }, callback: v => v >= 1e6 ? '₪' + (v / 1e6).toFixed(1) + 'M' : v >= 1000 ? '₪' + Math.round(v / 1000) + 'K' : '₪' + Math.round(v) }, grid: { color: 'rgba(0,0,0,.05)' } },
       },
     },
