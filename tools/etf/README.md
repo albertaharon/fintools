@@ -81,3 +81,8 @@ dividends is not established, so the page calls the result a price return.
 
 All lists are sorted by fund size (AUM), largest first. EUR-quoted funds are converted at
 `EURUSD_FOR_SORT` (1.15) for the ordering only.
+
+### Gotchas found when re-reading INVESCO holdings (2026-12-27)
+* Physical funds (no swap) show **only** the "Fund country exposure" / "Fund sector exposure" charts: use those as `country`/`sector`. Swap funds show index charts ("Country exposure" / "Sector exposure"); their "Fund …" charts are the swap basket and are not used. The AT1 bond fund uses "Fund country exposure", "Fund credit rating", "Asset type", "Effective maturity", "Currency exposure".
+* The top-10 table's columns differ between funds (Russell 2000 has `Name, ISIN, Weight, CUSIP`): read the `Weight` column by header, never the last column.
+* Fund-description percentages in `fund_text_he.json` (e.g. "Amazon + Tesla ≈ 52%") come from the holdings; recheck them after every holdings refresh.
