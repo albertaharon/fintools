@@ -342,7 +342,7 @@ const retOf = (f, y) => f.returns[y] || { r: null, why: 'none' };
 
 el('asof').innerHTML = '<span>מחירי הבורסה נכון ל-<b>' + fmtDate(D.pricesAsOf) + '</b></span>' +
   '<span>גודל הקרנות נכון ל-<b>' + fmtDate(D.aumAsOf) + '</b></span>' +
-  '<span>INVESCO: החזקות נקראו ב-<b>' + fmtDate(D.generated) + '</b></span><span>iShares: החזקות נכון ל-<b>' + fmtDate(D.aumAsOf) + '</b></span>' +
+  '<span>INVESCO: החזקות נקראו ב-<b>' + fmtDate(D.generated) + '</b></span><span>iShares: החזקות נכון ל-<b>' + fmtDate(D.holdingsAsOf) + '</b></span>' +
   '<span><b>' + F.length + '</b> קרנות: ' + F.filter(f => f.mgr === 'INVESCO').length + ' INVESCO, ' + F.filter(f => f.mgr === 'iShares').length + ' iShares</span>';
 
 /* ───────────── shared: copy ───────────── */

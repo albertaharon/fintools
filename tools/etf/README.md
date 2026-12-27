@@ -8,7 +8,7 @@ Feeds `tase-etfs.html` through the generated file `../../etf_data.js`. Public ma
 |---|---|---|---|
 | 1 | Prices: year-end closes, latest price, listing date | browser, TASE history page → `tase_history.json` (extractor: `tase_history_extractor.js`) | full range each January; quick mode (from 1 Jan of this year) to refresh the latest price |
 | 2 | INVESCO: top-10 + country/sector, fund size | browser, invesco.com/uk pages → `holdings_raw.json` (set `readOn` to the day you read them; the page shows it), `aum.json` | monthly |
-| 3 | iShares: top-10 + sector/geography, fund size | browser, ishares.com/uk pages → `ishares_raw.json` | monthly |
+| 3 | iShares: top-10 + sector/geography, fund size | browser, ishares.com/uk pages → `ishares_raw.json`. Fund size alone can be refreshed separately: the exact value is in the page HTML (`"totalNetAssets":{...,"value":N}`); set `aumAsOf` | monthly |
 | 4 | Security numbers, fees, reference index | browser, market.tase.co.il → `tase_funds.json` (INVESCO), `tase_ishares.json` | when a fund is added or a fee changes |
 | 5 | Build | `python3 build_data.py` | every time |
 
