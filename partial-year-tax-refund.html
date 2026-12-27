@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="favicon.svg">
+  <title>החזר מס לשכיר שעבד חלק מהשנה — 2026 | כלים פיננסיים</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&family=Frank+Ruhl+Libre:wght@400;700&display=swap" rel="stylesheet">
+  <script src="tax-config.js"></script>
+  <style>
+    :root {
+      --green:     #1a7a4a;
+      --green-lt:  #e8f5ee;
+      --green-dk:  #0f5233;
+      --teal:      #17a589;
+      --red:       #c0392b;
+      --red-lt:    #fdecea;
+      --amber:     #d68910;
+      --amber-lt:  #fef9e7;
+      --bg:        #f4f6f5;
+      --surface:   #ffffff;
+      --border:    #d8e2dc;
+      --text:      #1c2b22;
+      --muted:     #607060;
+      --shadow:    0 2px 12px rgba(0,0,0,.07);
+      --radius:    14px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    .grid { min-width: 0; }
+    .grid > * { min-width: 0; }
+    input[inputmode="decimal"] { direction: ltr; text-align: right; }
+    body { background: var(--bg); font-family: 'Heebo', sans-serif; color: var(--text); min-height: 100vh; }
+
+    header {
+      background: linear-gradient(135deg, var(--green-dk) 0%, var(--green) 60%, var(--teal) 100%);
+      color: #fff; padding: 2.4rem 0 2rem; text-align: center; position: relative; overflow: hidden;
+    }
+    header::before {
+      content: ''; position: absolute; inset: 0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+    header h1 { font-family: 'Frank Ruhl Libre', serif; font-size: 2rem; font-weight: 700; letter-spacing: -.5px; position: relative; }
+    header p { margin-top: .5rem; opacity: .85; font-size: .95rem; font-weight: 300; position: relative; }
+    .back-link { display: inline-flex; align-items: center; gap: 0.4rem; color: rgba(255,255,255,0.85); text-decoration: none; font-size: 0.88rem; position: relative; margin-bottom: 0.3rem; }
+    .back-link:hover { color: #fff; text-decoration: underline; }
+
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 1.25rem; }
+    .grid { display: grid; grid-template-columns: 340px 1fr; gap: 1.5rem; margin-top: 1.75rem; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.4rem 1.5rem; margin-bottom: 1.25rem; }
+    .card h2 { font-size: 1rem; font-weight: 700; color: var(--green-dk); margin-bottom: 1.1rem; padding-bottom: .6rem; border-bottom: 2px solid var(--green-lt); }
+
+    .field { margin-bottom: 1rem; }
+    .field label { display: block; font-size: .82rem; font-weight: 500; color: var(--muted); margin-bottom: .35rem; }
+    .field input, .field select {
+      width: 100%; padding: .55rem .85rem; border: 1.5px solid var(--border); border-radius: 8px;
+      font-family: 'Heebo', sans-serif; font-size: .95rem; color: var(--text); background: var(--bg);
+      transition: border-color .18s, box-shadow .18s; outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(26,122,74,.12); background: #fff; }
+    .field.highlight label { color: var(--green); font-weight: 700; }
+    .field.highlight input { border-color: var(--green); background: var(--green-lt); }
+    .field-hint { font-size: .76rem; color: var(--muted); margin-top: .3rem; line-height: 1.4; }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: .85rem; }
+    .divider { border: none; border-top: 1.5px solid var(--green-lt); margin: 1.1rem 0; }
+    .section-label { font-size: .8rem; font-weight: 700; letter-spacing: .06em; color: var(--muted); margin-bottom: .8rem; }
+
+    .btn-calc {
+      width: 100%; padding: .75rem; background: linear-gradient(135deg, var(--green-dk), var(--green));
+      color: #fff; font-family: 'Heebo', sans-serif; font-size: 1rem; font-weight: 700; border: none;
+      border-radius: 10px; cursor: pointer; margin-top: .4rem; transition: opacity .18s, transform .12s;
+    }
+    .btn-calc:hover { opacity: .9; transform: translateY(-1px); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.25rem; }
+    @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1rem 1.1rem; text-align: center; position: relative; overflow: hidden; }
+    .kpi::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+    .kpi.kpi-main::before { background: var(--green); }
+    .kpi.kpi-net::before  { background: var(--teal); }
+    .kpi.kpi-tax::before  { background: var(--red); }
+    .kpi-label { font-size: .78rem; color: var(--muted); margin-bottom: .3rem; font-weight: 500; }
+    .kpi-value { font-size: 1.55rem; font-weight: 700; line-height: 1; }
+    .kpi-main .kpi-value { color: var(--green); }
+    .kpi-net  .kpi-value { color: var(--teal); }
+    .kpi-tax  .kpi-value { color: var(--red); }
+    .kpi-sub  { font-size: .75rem; color: var(--muted); margin-top: .25rem; }
+
+    .alert { padding: .75rem 1rem; border-radius: 8px; font-size: .83rem; margin-bottom: 1rem; border-right: 3px solid; line-height: 1.5; }
+    .alert.warn { background: var(--amber-lt); border-color: var(--amber); color: #7a5200; }
+    .alert.info { background: var(--green-lt); border-color: var(--green); color: var(--green-dk); }
+    .alert.bad  { background: var(--red-lt); border-color: var(--red); color: #7b241c; }
+
+    .table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    thead th { background: var(--green-dk); color: #fff; padding: .55rem .6rem; text-align: center; font-weight: 500; }
+    tbody td { padding: .5rem .7rem; border-bottom: 1px solid #f0f0f0; }
+    tbody tr:nth-child(odd)  { background: #fafafa; }
+    td.num { text-align: left; direction: ltr; white-space: nowrap; }
+    td.c { text-align: center; }
+    tr.total td { font-weight: 700; background: var(--green-lt) !important; border-top: 2px solid var(--green); }
+    .v-green { color: var(--green); font-weight: 600; }
+    .v-red { color: var(--red); }
+    .v-muted { color: var(--muted); }
+
+    .tax-config { background: var(--green-lt); border: 1px solid var(--border); border-radius: 8px; padding: .85rem 1rem; font-size: .78rem; color: var(--text); margin-bottom: 1.25rem; }
+    .tax-config strong { color: var(--green-dk); }
+    .tax-config .brackets { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .5rem; }
+    .tax-config .bracket-chip { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: .15rem .55rem; font-size: .72rem; }
+    .tax-config .cfg-note { color: var(--muted); margin-top: .5rem; font-size: .72rem; }
+
+    .notes { font-size: .82rem; line-height: 1.65; color: var(--text); padding-right: 1.1rem; }
+    .notes li { margin-bottom: .35rem; }
+    .disclaimer { text-align: center; color: var(--muted); font-size: .78rem; margin: 1.5rem 0 2rem; }
+
+    @media (max-width: 600px) {
+      header { padding: 1.5rem 0 1.3rem; }
+      header h1 { font-size: 1.45rem; line-height: 1.2; }
+      header p { font-size: .85rem; }
+      .container { padding-left: 1rem; padding-right: 1rem; }
+      .grid { gap: 1rem; margin-top: 1.1rem; }
+      .card { padding: 1.1rem 1rem; }
+      table { font-size: .78rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <a href="index.html" class="back-link">← חזרה לדף הראשי</a>
+    <h1>החזר מס לשכיר שעבד חלק מהשנה — 2026</h1>
+    <p>כמה מס הכנסה שנוכה ביתר כשעובדים רק חלק מהשנה, לפי מדרגות 2026, נקודות זיכוי והפרשות לפנסיה</p>
+  </div>
+</header>
+
+<div class="container">
+  <div class="grid">
+
+    <aside>
+      <div class="card">
+        <h2>פרטי העובד</h2>
+
+        <div class="field">
+          <label for="gender">מין</label>
+          <select id="gender">
+            <option value="m">גבר</option>
+            <option value="f">אישה</option>
+          </select>
+          <div class="field-hint">קובע רק את ברירת המחדל של נקודות הזיכוי: אישה מקבלת חצי נקודה נוספת</div>
+        </div>
+
+        <div class="field">
+          <label for="creditPoints">נקודות זיכוי</label>
+          <input type="text" inputmode="decimal" id="creditPoints" value="2.25">
+          <div class="field-hint">תושב: 2.25, תושבת: 2.75. ילדים, שחרור משירות ותואר מוסיפים נקודות. כל נקודה שווה <span id="cfgPointVal">2,904</span> ₪ לשנה</div>
+        </div>
+
+        <hr class="divider">
+        <div class="section-label">עבודה ושכר</div>
+
+        <div class="field highlight">
+          <label for="salary">משכורת חודשית ברוטו (₪)</label>
+          <input type="text" inputmode="decimal" id="salary" value="15000">
+          <div class="field-hint">קבועה לאורך כל החודשים שעבד</div>
+        </div>
+
+        <div class="field highlight">
+          <label for="months">חודשי עבודה בשנת 2026 (1–12)</label>
+          <input type="text" inputmode="decimal" id="months" value="6">
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="pensionPct">פנסיה, עובד (%)</label>
+            <input type="text" inputmode="decimal" id="pensionPct" value="6">
+          </div>
+          <div class="field">
+            <label for="studyPct">השתלמות, עובד (%)</label>
+            <input type="text" inputmode="decimal" id="studyPct" value="2.5">
+          </div>
+        </div>
+        <div class="field-hint" style="margin-top:-.4rem;margin-bottom:1rem">הפנסיה נותנת זיכוי ממס של 35%. ההפרשה של העובד להשתלמות נעשית מהכנסה שכבר ממוסה, ולכן אינה משנה את ההחזר</div>
+
+        <hr class="divider">
+        <div class="section-label">אופציונלי: דיוק גבוה יותר</div>
+
+        <div class="field">
+          <label for="otherIncome">הכנסה חייבת אחרת ב-2026 (₪)</label>
+          <input type="text" inputmode="decimal" id="otherIncome" value="">
+          <div class="field-hint">למשל דמי אבטלה, שכר מעבודה אחרת או שכר דירה. מקטינה את ההחזר</div>
+        </div>
+
+        <div class="field">
+          <label for="actualWithheld">מס הכנסה שנוכה בפועל (₪)</label>
+          <input type="text" inputmode="decimal" id="actualWithheld" value="">
+          <div class="field-hint">מטופס 106 או מהתלושים. אם ריק, החישוב מניח שהמעסיק ניכה נכון לפי המדרגות החודשיות</div>
+        </div>
+
+        <button class="btn-calc" onclick="calculate()">חשב</button>
+      </div>
+    </aside>
+
+    <section>
+      <div class="tax-config" id="taxConfigPanel"></div>
+
+      <div class="kpi-grid">
+        <div class="kpi kpi-main">
+          <div class="kpi-label">החזר מס משוער</div>
+          <div class="kpi-value" id="resRefund">—</div>
+          <div class="kpi-sub" id="resRefundSub"></div>
+        </div>
+        <div class="kpi kpi-tax">
+          <div class="kpi-label">מס שנוכה</div>
+          <div class="kpi-value" id="resWithheld">—</div>
+          <div class="kpi-sub" id="resWithheldSub"></div>
+        </div>
+        <div class="kpi kpi-net">
+          <div class="kpi-label">מס שנתי נכון</div>
+          <div class="kpi-value" id="resTrueTax">—</div>
+          <div class="kpi-sub" id="resTrueTaxSub"></div>
+        </div>
+      </div>
+
+      <div id="alerts"></div>
+
+      <div class="card">
+        <h2>איך מגיעים להחזר</h2>
+        <div class="table-wrap">
+          <table>
+            <tbody id="stepsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>המס השנתי לפי מדרגות 2026</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>מדרגה (שנתית)</th><th>שיעור</th><th>הכנסה במדרגה</th><th>מס</th></tr>
+            </thead>
+            <tbody id="bracketTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>מאיפה ההחזר מגיע</h2>
+        <div class="table-wrap">
+          <table>
+            <tbody id="sourceTable"></tbody>
+          </table>
+        </div>
+        <p class="field-hint" style="margin-top:.7rem">המעסיק מנכה מס כאילו השכר נמשך כל השנה: מדרגות חודשיות ו-1/12 מנקודות הזיכוי בכל חודש. בחישוב השנתי המדרגות והנקודות ניתנות במלואן על הכנסה קטנה יותר, וההפרש חוזר.</p>
+      </div>
+
+      <div class="card">
+        <h2>הנחות ומה שלא נכלל</h2>
+        <ul class="notes">
+          <li>מס הכנסה בלבד. ביטוח לאומי ומס בריאות לא נכללים ובדרך כלל אין עליהם החזר.</li>
+          <li>ההכנסה היחידה בשנה היא השכר מהמעסיק, אלא אם הוזנה הכנסה אחרת. הכנסה שלא דווחה, כמו דמי אבטלה, תקטין או תבטל את ההחזר.</li>
+          <li>המעסיק קיבל טופס 101 עם נקודות הזיכוי המלאות מהחודש הראשון. אם לא הוגש טופס, נוכה מס בשיעור גבוה והחזר אמיתי יהיה גבוה יותר. במקרה כזה הזינו את המס שנוכה בפועל.</li>
+          <li>זיכוי הפנסיה (סעיף 45א) מחושב לפי התקרה השנתית המלאה ולא יחסית לחודשי העבודה. ההנחה הזו לא אומתה מול רשות המסים, והיא משפיעה רק על רכיב הפנסיה בטבלת מקורות ההחזר.</li>
+          <li>הפרשות המעסיק (פנסיה, פיצויים, השתלמות עד תקרה) פטורות ממס ולא נכללות. השתלמות של המעסיק מעל התקרה היא הכנסה חייבת, ואינה מחושבת כאן.</li>
+          <li>פיצויי פיטורים, מענקים והטבות שווי לא נכללים. הם משנים את ההכנסה השנתית.</li>
+          <li>בפועל ההחזר נתבע בדוח שנתי או בטופס 135 לרשות המסים, ורק בעבור שנת מס שהסתיימה.</li>
+        </ul>
+      </div>
+
+      <p class="disclaimer">לשימוש אישי בלבד, אין לראות בתוצאות ייעוץ פיננסי או מיסויי.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+const fmt = new Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', maximumFractionDigits: 0 });
+const fmtNum = new Intl.NumberFormat('he-IL', { maximumFractionDigits: 0 });
+const PC = TAX_CONFIG.pensionCredit;
+let pointsTouched = false;
+
+// מס לפי מדרגות. scale = 1 לשנתי, 1/12 למדרגות חודשיות
+function taxByBrackets(income, scale) {
+  let tax = 0, prev = 0;
+  for (const b of TAX_CONFIG.brackets) {
+    const cap = b.upTo === null ? Infinity : b.upTo * scale;
+    if (income > prev) { tax += (Math.min(income, cap) - prev) * b.rate; prev = cap; } else break;
+  }
+  return tax;
+}
+// זיכוי על הפקדת עובד לפנסיה. scale כמו למעלה
+function pensionCredit(income, deposit, scale) {
+  return PC.rate * Math.min(deposit, PC.pctOfIncome * Math.min(income, PC.incomeCeilingAnnual * scale));
+}
+
+function numOrNull(id) {
+  const raw = document.getElementById(id).value.trim();
+  if (raw === '') return null;
+  const v = parseFloat(raw);
+  return isFinite(v) ? v : null;
+}
+function clampField(id, lo, hi, label, msgs) {
+  let v = numOrNull(id);
+  if (v === null) v = lo;
+  const c = Math.min(hi, Math.max(lo, v));
+  if (c !== v) msgs.push(label + ' תוקן לטווח ' + lo + '–' + hi + '.');
+  document.getElementById(id).value = c;
+  return c;
+}
+const money = v => fmt.format(Math.round(v));
+const cell = (v, cls) => '<td class="num ' + (cls || '') + '">' + money(v) + '</td>';
+function row(label, v, cls, extra) {
+  return '<tr' + (extra || '') + '><td>' + label + '</td>' + cell(v, cls) + '</tr>';
+}
+
+function calculate() {
+  const msgs = [];
+  const S    = clampField('salary', 0, 1e7, 'המשכורת', msgs);
+  let m      = Math.round(clampField('months', 1, 12, 'מספר החודשים', msgs));
+  document.getElementById('months').value = m;
+  const P    = clampField('creditPoints', 0, 30, 'נקודות הזיכוי', msgs);
+  const penP = clampField('pensionPct', 0, 30, 'אחוז הפנסיה', msgs) / 100;
+  clampField('studyPct', 0, 30, 'אחוז ההשתלמות', msgs);
+  let other  = numOrNull('otherIncome'); if (other !== null) other = Math.max(0, other);
+  let actual = numOrNull('actualWithheld'); if (actual !== null) actual = Math.max(0, actual);
+  const other0 = other || 0;
+  const pointAnnual = TAX_CONFIG.creditPointAnnual;
+
+  // ניכוי חודשי של המעסיק: מדרגות חודשיות, 1/12 מנקודות הזיכוי, זיכוי פנסיה חודשי
+  const monthlyBracket = taxByBrackets(S, 1 / 12);
+  const monthlyPoints  = P * pointAnnual / 12;
+  const monthlyPension = pensionCredit(S, penP * S, 1 / 12);
+  const monthlyTax     = Math.max(0, monthlyBracket - monthlyPoints - monthlyPension);
+  const withheldEst    = monthlyTax * m;
+
+  // חישוב שנתי נכון
+  const wages     = S * m;
+  const income    = wages + other0;
+  const bracketAn = taxByBrackets(income, 1);
+  const pointsAn  = P * pointAnnual;
+  const pensionAn = pensionCredit(wages, penP * wages, 1);
+  const trueTax   = Math.max(0, bracketAn - pointsAn - pensionAn);
+
+  const withheld = actual !== null ? actual : withheldEst;
+  const refund   = withheld - trueTax;
+
+  // KPIs
+  const rEl = document.getElementById('resRefund');
+  rEl.textContent = money(Math.abs(refund));
+  document.getElementById('resRefundSub').textContent = refund >= 0 ? 'ההחזר המגיע' : 'חוב מס משוער';
+  rEl.style.color = refund >= 0 ? '' : 'var(--red)';
+  document.getElementById('resWithheld').textContent = money(withheld);
+  document.getElementById('resWithheldSub').textContent = actual !== null ? 'לפי הנתון שהוזן' : 'הערכה: ' + money(monthlyTax) + ' לחודש × ' + m;
+  document.getElementById('resTrueTax').textContent = money(trueTax);
+  document.getElementById('resTrueTaxSub').textContent = 'על הכנסה שנתית של ' + money(income);
+
+  // טבלת השלבים
+  let steps = '';
+  steps += row('שכר שנתי (' + fmtNum.format(S) + ' × ' + m + ' חודשים)', wages);
+  if (other0 > 0) steps += row('הכנסה חייבת אחרת', other0);
+  steps += row('מס לפי מדרגות שנתיות', bracketAn, 'v-red');
+  steps += row('פחות: נקודות זיכוי (' + P + ' × ' + fmtNum.format(pointAnnual) + ')', -pointsAn, 'v-green');
+  steps += row('פחות: זיכוי על פנסיה (35% מהפקדה מזכה של ' + money(pensionAn / PC.rate) + ')', -pensionAn, 'v-green');
+  steps += row('מס הכנסה שנתי נכון', trueTax, '', ' class="total"');
+  steps += row(actual !== null ? 'מס שנוכה בפועל' : 'מס שנוכה (הערכה)', withheld, 'v-red');
+  steps += row(refund >= 0 ? 'החזר מס' : 'חוב מס', Math.abs(refund), refund >= 0 ? 'v-green' : 'v-red', ' class="total"');
+  document.getElementById('stepsTable').innerHTML = steps;
+
+  // טבלת המדרגות
+  let bt = '', prev = 0;
+  TAX_CONFIG.brackets.forEach(b => {
+    const cap = b.upTo === null ? Infinity : b.upTo;
+    const inBr = Math.max(0, Math.min(income, cap) - prev);
+    const label = b.upTo === null ? 'מעל ' + fmtNum.format(prev) : fmtNum.format(prev + (prev ? 1 : 0)) + ' – ' + fmtNum.format(b.upTo);
+    bt += '<tr' + (inBr > 0 ? '' : ' class="v-muted"') + '><td class="c">' + label + '</td><td class="c">' + Math.round(b.rate * 100) + '%</td>' + cell(inBr) + cell(inBr * b.rate) + '</tr>';
+    prev = cap;
+  });
+  document.getElementById('bracketTable').innerHTML = bt;
+
+  // מקורות ההחזר (בהנחת ניכוי תיאורטי נכון)
+  const bracketEffect = monthlyBracket * m - bracketAn;
+  const unusedPoints  = pointsAn - monthlyPoints * m;
+  const pensionDiff   = pensionAn - monthlyPension * m;
+  const theoretical   = withheldEst - trueTax;
+  const floorAdj      = theoretical - (bracketEffect + unusedPoints + pensionDiff);
+  let src = '';
+  src += row('מדרגות: הכנסה קטנה ממוסה בשיעורים נמוכים יותר', bracketEffect, 'v-green');
+  src += row('נקודות זיכוי של החודשים שלא עבד (' + (12 - m) + ' מתוך 12)', unusedPoints, 'v-green');
+  src += row('זיכוי פנסיה: תקרה שנתית מול חודשית', pensionDiff, pensionDiff >= 0 ? 'v-green' : 'v-red');
+  if (Math.abs(floorAdj) >= 0.5) src += row('התאמה: מס אינו יורד מתחת לאפס', floorAdj, floorAdj >= 0 ? 'v-green' : 'v-red');
+  src += row('סך ההחזר, בהנחה שנוכה נכון', theoretical, '', ' class="total"');
+  if (actual !== null) src += row('הפרש בין הניכוי בפועל לניכוי הצפוי', actual - withheldEst, actual - withheldEst >= 0 ? 'v-green' : 'v-red');
+  document.getElementById('sourceTable').innerHTML = src;
+
+  // הודעות
+  let al = '';
+  msgs.forEach(t => al += '<div class="alert warn">' + t + '</div>');
+  if (m === 12) al += '<div class="alert info">עבודה במשך כל השנה: ההחזר נובע רק מהפרשי זיכוי, ובדרך כלל יוצא קטן או אפס.</div>';
+  if (refund < -0.5) al += '<div class="alert bad">יוצא חוב מס. כנראה שהמס שנוכה נמוך מהמס הנכון, למשל בגלל הכנסה אחרת שהוזנה.</div>';
+  if (trueTax === 0 && refund > 0) al += '<div class="alert info">ההכנסה השנתית נמוכה מסף המס אחרי הזיכויים, ולכן כל המס שנוכה מוחזר.</div>';
+  document.getElementById('alerts').innerHTML = al;
+}
+
+function renderTaxConfig() {
+  document.getElementById('cfgPointVal').textContent = fmtNum.format(TAX_CONFIG.creditPointAnnual);
+  let chips = '', prev = 0;
+  TAX_CONFIG.brackets.forEach(b => {
+    const txt = b.upTo === null ? 'מעל ' + fmtNum.format(prev) : 'עד ' + fmtNum.format(b.upTo);
+    chips += '<span class="bracket-chip"><strong>' + Math.round(b.rate * 100) + '%</strong> ' + txt + '</span>';
+    prev = b.upTo;
+  });
+  document.getElementById('taxConfigPanel').innerHTML =
+    '<strong>מדרגות מס לשנת ' + TAX_CONFIG.year + '</strong> · נקודת זיכוי = ' + fmtNum.format(TAX_CONFIG.creditPointAnnual) + ' ₪ לשנה' +
+    '<div class="brackets">' + chips + '</div>' +
+    '<div class="cfg-note">המדרגה העליונה כוללת מס יסף של 3%. ניתן לעדכן את הנתונים בקובץ <code>tax-config.js</code>.</div>';
+}
+
+document.getElementById('gender').addEventListener('change', function () {
+  if (!pointsTouched) document.getElementById('creditPoints').value = this.value === 'f' ? 2.75 : TAX_CONFIG.defaultCreditPoints;
+  calculate();
+});
+document.getElementById('creditPoints').addEventListener('input', () => { pointsTouched = true; });
+['salary', 'months', 'creditPoints', 'pensionPct', 'studyPct', 'otherIncome', 'actualWithheld'].forEach(id => {
+  document.getElementById(id).addEventListener('change', calculate);
+});
+window.onload = () => { renderTaxConfig(); calculate(); };
+</script>
+<script>
+/* numeric fields are text inputs (inputmode="decimal"); these guards only keep typed content numeric */
+function isNumField(el) {
+  return el instanceof HTMLInputElement && el.getAttribute("inputmode") === "decimal";
+}
+document.addEventListener("beforeinput", function (e) {
+  if (!isNumField(e.target)) return;
+  if (typeof e.data === "string" && e.data.length === 1 && /[^0-9.\-]/.test(e.data)) e.preventDefault();
+});
+document.addEventListener("change", function (e) {
+  if (!isNumField(e.target)) return;
+  var clean = e.target.value.replace(/[^0-9.\-]/g, "");
+  if (clean !== e.target.value) e.target.value = clean;
+}, true);
+</script>
+</body>
+</html>
