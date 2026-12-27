@@ -316,6 +316,24 @@
    "region": "india",
    "asset": "equity",
    "swap": false
+  },
+  "1249739": {
+   "cat": "em",
+   "region": "china",
+   "asset": "equity",
+   "swap": false
+  },
+  "1249747": {
+   "cat": "sector",
+   "region": "global",
+   "asset": "equity",
+   "swap": false
+  },
+  "1249713": {
+   "cat": "bond",
+   "region": "us",
+   "asset": "bond",
+   "swap": false
   }
  }
 }

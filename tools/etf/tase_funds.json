@@ -1,5 +1,5 @@
 {
- "_comment": "Static facts about the Invesco UCITS ETFs listed on TASE. Source: each fund's 'נתונים עיקריים' page on market.tase.co.il, read in a browser on 2026-11-06. Public market data only. Re-collect when TASE lists a new Invesco fund or changes a fee.",
+ "_comment": "Static facts about the Invesco UCITS ETFs listed on TASE. Source: each fund's 'נתונים עיקריים' page on market.tase.co.il, read in a browser on 2026-11-06; fees of all 17 re-checked 2026-12-27 (unchanged), three funds added 2026-12-27. Public market data only. Re-collect when TASE lists a new Invesco fund or changes a fee.",
  "asOf": "2026-12-27",
  "funds": [
   {
@@ -171,6 +171,36 @@
    "cls": "גלובלי- כללי",
    "ticker": "IN.FF17",
    "last": 3009.0
+  },
+  {
+   "sec": "1249739",
+   "fullName": "INVESCO CHINEXT 50 UCITS ETF ACC",
+   "fee": 0.49,
+   "ccy": "USD",
+   "ref": "ChiNext 50 Capped Index",
+   "cls": null,
+   "ticker": null,
+   "last": 2623.0
+  },
+  {
+   "sec": "1249747",
+   "fullName": "INVESCO DEFENCE INNOVATION UCITS ETF ACC",
+   "fee": 0.35,
+   "ccy": "USD",
+   "ref": "S&P Kensho Global Future Defense Index",
+   "cls": null,
+   "ticker": null,
+   "last": 3107.0
+  },
+  {
+   "sec": "1249713",
+   "fullName": "INVESCO US TREASURY BOND UCITS ETF ACC",
+   "fee": 0.06,
+   "ccy": "USD",
+   "ref": "Bloomberg US Treasury Index",
+   "cls": null,
+   "ticker": null,
+   "last": 14515.0
   }
  ],
  "_tickerNote": "ticker = TASE symbol used by stockanalysis.com (TLV-IN.FFn). Mapping verified by name for all 17 and by last close vs the TASE page for FF1, FF14-FF17 on 2026-11-06."

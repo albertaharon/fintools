@@ -1,5 +1,5 @@
 {
- "_comment": "TASE facts for the iShares funds (browser, market.tase.co.il 'נתונים עיקריים', 2026-11-06). last = last price in agorot on that day, used to verify the price series mapping.",
+ "_comment": "TASE facts for the iShares funds (browser, market.tase.co.il 'נתונים עיקריים', 2026-11-06; fees of all 23 active funds re-checked 2026-12-27, unchanged). last = last price in agorot on that day, used to verify the price series mapping.",
  "asOf": "2026-12-27",
  "funds": {
   "1159250": {

@@ -2,15 +2,33 @@
 
 Feeds `tase-etfs.html` through the generated file `../../etf_data.js`. Public market data only.
 
-## Refresh (ask Claude to run it)
+## Full refresh — one pass ("update the ETF page" means ALL of this, do not ask which part)
 
-| Step | What | How | How often |
+The user wants everything updated in a single pass, not one piece at a time (prices, then sizes, then holdings...).
+Browser pane first: `attach`/open a desktop-width pane; TASE and ishares.com/invesco.com are read there only, never with curl.
+Extractors are in `extractors.js` (paste inline, one `javascript_tool` call per page, ~12-15 pages per `browser_batch`).
+
+| # | What | Source → file | Tool |
 |---|---|---|---|
-| 1 | Prices: year-end closes, latest price, listing date | browser, TASE history page → `tase_history.json` (extractor: `tase_history_extractor.js`) | full range each January; quick mode (from 1 Jan of this year) to refresh the latest price |
-| 2 | INVESCO: top-10 + country/sector, fund size | browser, invesco.com/uk pages → `holdings_raw.json` (set `readOn` to the day you read them; the page shows it), `aum.json` | monthly |
-| 3 | iShares: top-10 + sector/geography, fund size | browser, ishares.com/uk pages → `ishares_raw.json`. Fund size alone can be refreshed separately: the exact value is in the page HTML (`"totalNetAssets":{...,"value":N}`); set `aumAsOf` | monthly |
-| 4 | Security numbers, fees, reference index | browser, market.tase.co.il → `tase_funds.json` (INVESCO), `tase_ishares.json` | when a fund is added or a fee changes |
-| 5 | Build | `python3 build_data.py` | every time |
+| 1 | **New / removed funds** | TASE manager lists (INVESCO 2355, BlackRock 1779) vs `tase_funds.json` + `ishares_map.json` | `TASE_MANAGER_LIST`; new security → "Adding a fund" below; missing → delisted, keep on the page as stale |
+| 2 | Prices + year-end history | TASE history page per fund → `tase_history.json` (`ye`) and `last` in `tase_funds.json` / `tase_ishares.json` | `tase_history_extractor.js` (full range each January, else from 1 Jan) |
+| 3 | Fees (דמי ניהול), reference index | TASE `major_data` per fund (iShares pages also show the TER) → `tase_funds.json` / `tase_ishares.json` | `TASE_FACTS`; fees almost never change, but compare all |
+| 4 | iShares holdings + size | ishares.com/uk product pages → `ishares_raw.json` | `ISHARES`, then `python3 merge_holdings.py ishares out.json` |
+| 5 | INVESCO holdings + size | invesco.com/uk fund pages → `holdings_raw.json` (`readOn` = today), `aum.json` | `INVESCO`, then `python3 merge_holdings.py invesco out.json` |
+| 6 | **Rebuild** | `python3 build_data.py` | add translations it warns about (`fund_text_he.json`) |
+| 7 | **Texts that quote numbers** | `python3 desc_check.py` | fix percentages in `fund_text_he.json` descriptions; also the "listed on" / "no return yet" sentence in `tase-etfs.html` ("מה לא נכלל") and "the biggest fund on the page" (S&P 500 Core) |
+| 8 | Check, commit, push | reload the page (no console errors, labels show the new dates) | then wait for the Pages deploy and curl `etf_data.js` live (`gh run list --limit 1`) |
+
+Delisted-looking funds (the three iShares funds missing from TASE since 2026-11) stay on the page, price marked stale,
+holdings still refreshed from ishares.com.
+
+### Adding a fund (INVESCO or iShares)
+1. TASE `major_data` → fee, reference index, last price; TASE history page (full range) → `first`, `ye` → `tase_history.json`.
+2. Manager page: ISIN, slug / product id, holdings, size → `holdings_raw.json` + `aum.json` (INVESCO) or `ishares_map.json` + `ishares_raw.json` + `tase_ishares.json` (iShares).
+3. `fund_meta.json` (cat, region, asset, swap, group only if it is genuinely the same/similar exposure to a fund of the other manager),
+   `fund_text_he.json` (name, description from page facts only; new country/sector/rating names get translations).
+4. Build, check the warnings, add the fund to the "listed on" sentence in `tase-etfs.html` until it has a full-year return.
+Example (2026-12-27): ChiNext 50, Defence Innovation, US Treasury Bond (INVESCO, all physical, listed 2026-12-01).
 
 Then reload the page, check the numbers, commit and push. `build_data.py` warns about: untranslated
 names, price mismatches against the TASE page, adjusted closes appearing in the feed, stale prices,
