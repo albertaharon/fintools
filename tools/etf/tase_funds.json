@@ -1,6 +1,6 @@
 {
  "_comment": "Static facts about the Invesco UCITS ETFs listed on TASE. Source: each fund's 'נתונים עיקריים' page on market.tase.co.il, read in a browser on 2026-11-06. Public market data only. Re-collect when TASE lists a new Invesco fund or changes a fee.",
- "asOf": "2026-11-06",
+ "asOf": "2026-12-27",
  "funds": [
   {
    "sec": "1183441",
@@ -9,7 +9,8 @@
    "ccy": "USD",
    "ref": "S&P 500 - NTR",
    "cls": "אמריקה- שווקים מפותחים",
-   "ticker": "IN.FF1"
+   "ticker": "IN.FF1",
+   "last": 4935.0
   },
   {
    "sec": "1183458",
@@ -18,7 +19,8 @@
    "ccy": "USD",
    "ref": "S&P 500 Scored & Screened Index - NTR",
    "cls": "אמריקה- שווקים מפותחים",
-   "ticker": "IN.FF2"
+   "ticker": "IN.FF2",
+   "last": 32930.0
   },
   {
    "sec": "1183466",
@@ -27,7 +29,8 @@
    "ccy": "USD",
    "ref": "S&P Select Sector Capped 20% Financials",
    "cls": "Financial",
-   "ticker": "IN.FF3"
+   "ticker": "IN.FF3",
+   "last": 146150.0
   },
   {
    "sec": "1183474",
@@ -36,7 +39,8 @@
    "ccy": "USD",
    "ref": "S&P Select Sector Capped 20% Health Care Index",
    "cls": "Health Care",
-   "ticker": "IN.FF4"
+   "ticker": "IN.FF4",
+   "last": 296000.0
   },
   {
    "sec": "1183482",
@@ -45,7 +49,8 @@
    "ccy": "USD",
    "ref": "KBW Nasdaq Financial Technology - NTR",
    "cls": "Fintech",
-   "ticker": "IN.FF5"
+   "ticker": "IN.FF5",
+   "last": 17870.0
   },
   {
    "sec": "1183490",
@@ -54,7 +59,8 @@
    "ccy": "USD",
    "ref": "MSCI EMERGING MARKETS - NTR",
    "cls": "גלובלי- שווקים מתעוררים",
-   "ticker": "IN.FF6"
+   "ticker": "IN.FF6",
+   "last": 24480.0
   },
   {
    "sec": "1185164",
@@ -63,7 +69,8 @@
    "ccy": "USD",
    "ref": "MSCI WORLD INDEX - NTR",
    "cls": "גלובלי- שווקים מפותחים",
-   "ticker": "IN.FF7"
+   "ticker": "IN.FF7",
+   "last": 50480.0
   },
   {
    "sec": "1185172",
@@ -72,7 +79,8 @@
    "ccy": "EUR",
    "ref": "STOXX Europe 600 - NTR",
    "cls": "אירופה- שווקים מפותחים",
-   "ticker": "IN.FF8"
+   "ticker": "IN.FF8",
+   "last": 59720.0
   },
   {
    "sec": "1185180",
@@ -81,7 +89,8 @@
    "ccy": "USD",
    "ref": "S&P Select Sector Capped 20% Technology Index",
    "cls": "Information technology",
-   "ticker": "IN.FF9"
+   "ticker": "IN.FF9",
+   "last": 316100.0
   },
   {
    "sec": "1185206",
@@ -90,7 +99,8 @@
    "ccy": "USD",
    "ref": "iBoxx USD Contingent Convertible Liquid Developed Market AT1 (8/5% Issuer Cap) Index",
    "cls": "חברות והמרה חשופת מט\"ח",
-   "ticker": "IN.FF10"
+   "ticker": "IN.FF10",
+   "last": 9908.1
   },
   {
    "sec": "1186055",
@@ -99,7 +109,8 @@
    "ccy": "USD",
    "ref": "CoinShares Blockchain Global Equity Index",
    "cls": "Blockchain",
-   "ticker": "IN.FF11"
+   "ticker": "IN.FF11",
+   "last": 45540.0
   },
   {
    "sec": "1186063",
@@ -108,7 +119,8 @@
    "ccy": "USD",
    "ref": "NASDAQ 100 - NTR",
    "cls": "אמריקה- שווקים מפותחים",
-   "ticker": "IN.FF12"
+   "ticker": "IN.FF12",
+   "last": 29080.0
   },
   {
    "sec": "1186071",
@@ -117,7 +129,8 @@
    "ccy": "USD",
    "ref": "MSCI China All Shares Stock Connect Select Index",
    "cls": "אסיה ופסיפיק- שווקים מתעוררים",
-   "ticker": "IN.FF13"
+   "ticker": "IN.FF13",
+   "last": 8638.0
   },
   {
    "sec": "1206895",
@@ -126,7 +139,8 @@
    "ccy": "USD",
    "ref": "Russell 2000 Total Return Index",
    "cls": "אמריקה- שווקים מפותחים",
-   "ticker": "IN.FF15"
+   "ticker": "IN.FF15",
+   "last": 45820.0
   },
   {
    "sec": "1207190",
@@ -135,7 +149,8 @@
    "ccy": "EUR",
    "ref": "EURO STOXX 50 - NTR",
    "cls": "אירופה- כללי",
-   "ticker": "IN.FF14"
+   "ticker": "IN.FF14",
+   "last": 58280.0
   },
   {
    "sec": "1207208",
@@ -144,7 +159,8 @@
    "ccy": "USD",
    "ref": "S&P 500 Equal Weight - NTR",
    "cls": "אמריקה- שווקים מפותחים",
-   "ticker": "IN.FF16"
+   "ticker": "IN.FF16",
+   "last": 24650.0
   },
   {
    "sec": "1209220",
@@ -153,7 +169,8 @@
    "ccy": "USD",
    "ref": "FTSE ALL WORLD",
    "cls": "גלובלי- כללי",
-   "ticker": "IN.FF17"
+   "ticker": "IN.FF17",
+   "last": 3009.0
   }
  ],
  "_tickerNote": "ticker = TASE symbol used by stockanalysis.com (TLV-IN.FFn). Mapping verified by name for all 17 and by last close vs the TASE page for FF1, FF14-FF17 on 2026-11-06."
