@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="favicon.svg">
+  <title>עלות שנתית צפויה: גמל להשקעה והשתלמות | כלים פיננסיים</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&family=Frank+Ruhl+Libre:wght@400;700&display=swap" rel="stylesheet">
+  <script src="annual_cost_data.js"></script>
+  <style>
+    :root {
+      --green:     #1a7a4a;
+      --green-lt:  #e8f5ee;
+      --green-dk:  #0f5233;
+      --teal:      #17a589;
+      --red:       #c0392b;
+      --red-lt:    #fdecea;
+      --amber:     #d68910;
+      --amber-lt:  #fef9e7;
+      --bg:        #f4f6f5;
+      --surface:   #ffffff;
+      --border:    #d8e2dc;
+      --text:      #1c2b22;
+      --muted:     #607060;
+      --shadow:    0 2px 12px rgba(0,0,0,.07);
+      --radius:    14px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { max-width: 100%; overflow-x: hidden; }
+    input[inputmode="decimal"] { direction: ltr; text-align: right; }
+    body { background: var(--bg); font-family: 'Heebo', sans-serif; color: var(--text); min-height: 100vh; }
+
+    header {
+      background: linear-gradient(135deg, var(--green-dk) 0%, var(--green) 60%, var(--teal) 100%);
+      color: #fff; padding: 2.4rem 0 2rem; text-align: center; position: relative; overflow: hidden;
+    }
+    header h1 { font-family: 'Frank Ruhl Libre', serif; font-size: 2rem; font-weight: 700; letter-spacing: -.5px; position: relative; }
+    header p { margin-top: .5rem; opacity: .85; font-size: .95rem; font-weight: 300; position: relative; }
+    .back-link { display: inline-flex; align-items: center; gap: .4rem; color: rgba(255,255,255,.85); text-decoration: none; font-size: .88rem; position: relative; margin-bottom: .3rem; }
+    .back-link:hover { color: #fff; text-decoration: underline; }
+
+    .container { max-width: 1140px; margin: 0 auto; padding: 0 1.25rem; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.4rem 1.5rem; margin-bottom: 1.25rem; }
+    .card h2 { font-size: 1rem; font-weight: 700; color: var(--green-dk); margin-bottom: 1.1rem; padding-bottom: .6rem; border-bottom: 2px solid var(--green-lt); }
+    main { margin-top: 1.75rem; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.25rem; }
+    @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
+    .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1rem 1.1rem; text-align: center; position: relative; overflow: hidden; }
+    .kpi::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--teal); }
+    .kpi.main::before { background: var(--green); }
+    .kpi.main .kpi-value { color: var(--green); }
+    .kpi-label { font-size: .78rem; color: var(--muted); margin-bottom: .3rem; font-weight: 500; }
+    .kpi-value { font-size: 1.55rem; font-weight: 700; line-height: 1; }
+    .kpi-sub { font-size: .75rem; color: var(--muted); margin-top: .25rem; }
+
+    .line { border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.1rem; margin-bottom: 1rem; background: #fcfdfc; }
+    .line-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .8rem; }
+    .field label { display: block; font-size: .78rem; font-weight: 500; color: var(--muted); margin-bottom: .3rem; }
+    .field input, .field select {
+      width: 100%; padding: .5rem .7rem; border: 1.5px solid var(--border); border-radius: 8px;
+      font-family: 'Heebo', sans-serif; font-size: .92rem; color: var(--text); background: var(--bg); outline: none;
+    }
+    .field input:focus, .field select:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(26,122,74,.12); background: #fff; }
+    .field.auto input { background: var(--green-lt); border-color: var(--green); }
+    .hint { font-size: .74rem; color: var(--muted); margin-top: .3rem; line-height: 1.4; }
+    .hint a { color: var(--green-dk); }
+    .line-res { display: flex; flex-wrap: wrap; gap: 1.2rem; align-items: center; margin-top: .85rem; padding-top: .7rem; border-top: 1px dashed var(--border); font-size: .88rem; }
+    .line-res strong { color: var(--green-dk); font-size: 1.05rem; }
+    .line-res .rm { margin-right: auto; background: none; border: 1px solid var(--border); border-radius: 8px; padding: .25rem .7rem; font-family: 'Heebo', sans-serif; font-size: .78rem; color: var(--red); cursor: pointer; }
+    .line-res .rm:hover { background: var(--red-lt); }
+
+    .btn { padding: .65rem 1.2rem; background: linear-gradient(135deg, var(--green-dk), var(--green)); color: #fff; font-family: 'Heebo', sans-serif; font-size: .95rem; font-weight: 700; border: none; border-radius: 10px; cursor: pointer; }
+    .btn:hover { opacity: .9; }
+
+    .table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+    thead th { background: var(--green-dk); color: #fff; padding: .55rem .6rem; text-align: center; font-weight: 500; }
+    tbody td { padding: .5rem .7rem; border-bottom: 1px solid #f0f0f0; text-align: center; }
+    tr.total td { font-weight: 700; background: var(--green-lt); border-top: 2px solid var(--green); }
+    td.num { direction: ltr; white-space: nowrap; }
+
+    .alert { padding: .75rem 1rem; border-radius: 8px; font-size: .83rem; margin-bottom: 1rem; border-right: 3px solid var(--amber); background: var(--amber-lt); color: #7a5200; line-height: 1.5; }
+    .notes { font-size: .82rem; line-height: 1.65; padding-right: 1.1rem; }
+    .notes li { margin-bottom: .35rem; }
+    .links { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .links a { font-size: .82rem; color: var(--green-dk); background: var(--green-lt); border: 1px solid var(--border); border-radius: 16px; padding: .25rem .8rem; text-decoration: none; }
+    .links a:hover { background: #fff; }
+    .disclaimer { text-align: center; color: var(--muted); font-size: .78rem; margin: 1.5rem 0 2rem; }
+    @media (max-width: 600px) {
+      header { padding: 1.5rem 0 1.3rem; }
+      header h1 { font-size: 1.45rem; line-height: 1.2; }
+      header p { font-size: .85rem; }
+      .container { padding-left: 1rem; padding-right: 1rem; }
+      .card { padding: 1.1rem 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <a href="index.html" class="back-link">← חזרה לדף הראשי</a>
+    <h1>עלות שנתית צפויה: גמל להשקעה והשתלמות</h1>
+    <p>מרכזים כמה גופים ומסלולים: דמי הניהול שלכם ועוד ההוצאות הישירות של המסלול, בנוסחה של הממונה על שוק ההון</p>
+  </div>
+</header>
+
+<div class="container">
+  <main>
+    <div class="kpi-grid">
+      <div class="kpi main"><div class="kpi-label">עלות שנתית צפויה, סך הכל</div><div class="kpi-value" id="kTotal">—</div><div class="kpi-sub" id="kTotalSub"></div></div>
+      <div class="kpi"><div class="kpi-label">סך הצבירה</div><div class="kpi-value" id="kBalance">—</div><div class="kpi-sub" id="kLines"></div></div>
+      <div class="kpi"><div class="kpi-label">עלות ממוצעת משוקללת</div><div class="kpi-value" id="kAvg">—</div><div class="kpi-sub">מסך הצבירה</div></div>
+    </div>
+
+    <div class="card">
+      <h2>החשבונות שלכם</h2>
+      <div id="lines"></div>
+      <button class="btn" onclick="addLine()">+ הוסף חשבון</button>
+    </div>
+
+    <div class="card" id="summaryCard">
+      <h2>סיכום</h2>
+      <div id="alerts"></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>גוף</th><th>מוצר</th><th>מסלול</th><th>צבירה</th><th>דמי ניהול</th><th>הוצאות ישירות</th><th>עלות %</th><th>עלות שנתית</th></tr></thead>
+          <tbody id="summary"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>איך זה מחושב ומה לא כלול</h2>
+      <ul class="notes">
+        <li>עלות שנתית צפויה = דמי ניהול מהצבירה + דמי ניהול מההפקדה חלקי 20 + שיעור ההוצאות הישירות של המסלול. בגמל להשקעה ובהשתלמות אין בדרך כלל דמי ניהול מהפקדה, ולכן הם לא מופיעים כאן.</li>
+        <li>את דמי הניהול מהצבירה אתם מזינים, והם ניתנים למשא ומתן. ההוצאות הישירות (עמלות קנייה ומכירה, דמי משמרת, ודמי ניהול של קרנות שבהן המסלול משקיע) נקבעות לכל מסלול בכל גוף, ומתעדכנות פעם בשנה.</li>
+        <li>זו הערכה תיאורטית: ההוצאות הישירות לא נגבות בנפרד מהחשבון, אלא מנוכות מהתשואה של המסלול. דמי הניהול כן נגבים.</li>
+        <li>שיעורי ההוצאות הישירות נלקחו מהמחשבונים הרשמיים של הגופים, כפי שפורסמו לשנה הנוכחית. אצל גופים שאין להם נתונים בדף, או כשבוחרים "הזנה ידנית", יש להעתיק את השיעור מהמחשבון הרשמי (הקישורים בכל שורה ולמטה).</li>
+        <li>הדף לא משווה תשואות. מסלול זול יותר אינו בהכרח משתלם יותר.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h2>המחשבונים הרשמיים</h2>
+      <div class="links" id="officialLinks"></div>
+    </div>
+
+    <p class="disclaimer">לשימוש אישי בלבד, אין לראות בתוצאות ייעוץ פיננסי.</p>
+  </main>
+</div>
+
+<script>
+const D = window.ANNUAL_COST_DATA;
+const fmtMoney = new Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', maximumFractionDigits: 0 });
+const fmtDate = iso => iso.split('-').reverse().join('.');
+const providerById = id => D.providers.find(p => p.id === id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+let lines = [];
+let nextId = 1;
+
+function newLine(over) {
+  return Object.assign({ id: nextId++, provider: 'migdal', product: 'gemel_invest', track: '0', balance: '100000', fee: '0.5', direct: '', manual: false }, over || {});
+}
+function tracksOf(l) {
+  const p = providerById(l.provider);
+  return (p && p.tracks && p.tracks[l.product]) || [];
+}
+function applyTrack(l) {
+  const t = tracksOf(l)[parseInt(l.track, 10)];
+  if (t && l.track !== '') { l.direct = String(t.direct); l.manual = false; }
+  else { l.manual = true; }
+}
+function num(v) { const x = parseFloat(v); return isFinite(x) ? x : 0; }
+
+function addLine() {
+  const l = newLine();
+  applyTrack(l);
+  lines.push(l);
+  render();
+}
+function removeLine(id) { lines = lines.filter(l => l.id !== id); render(); }
+function byId(id) { return lines.find(l => l.id === id); }
+
+function onStructural(id, key, value) {
+  const l = byId(id);
+  l[key] = value;
+  if (key === 'provider') {
+    const p = providerById(value);
+    l.track = (p.tracks[l.product] || []).length ? '0' : '';
+    l.direct = '';
+  }
+  if (key === 'product') {
+    const p = providerById(l.provider);
+    l.track = (p.tracks[value] || []).length ? '0' : '';
+    l.direct = '';
+  }
+  if (l.track === '') l.manual = true;
+  else applyTrack(l);
+  render();
+}
+function onNumeric(id, key, value) {
+  const l = byId(id);
+  l[key] = value;
+  if (key === 'direct') l.manual = true;
+  updateResults();
+}
+
+function lineHtml(l) {
+  const p = providerById(l.provider);
+  const tr = tracksOf(l);
+  const hasData = tr.length > 0;
+  const provOpts = D.providers.map(x => '<option value="' + x.id + '"' + (x.id === l.provider ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('');
+  const prodOpts = Object.entries(D.products).map(([k, v]) => '<option value="' + k + '"' + (k === l.product ? ' selected' : '') + '>' + esc(v) + '</option>').join('');
+  let trackOpts = tr.map((t, i) => '<option value="' + i + '"' + (String(i) === l.track ? ' selected' : '') + '>' + esc(t.name) + '</option>').join('');
+  trackOpts += '<option value=""' + (l.track === '' ? ' selected' : '') + '>הזנה ידנית</option>';
+  const link = p.url ? ' <a href="' + p.url + '" target="_blank" rel="noopener">למחשבון הרשמי של ' + esc(p.name) + '</a>' : '';
+  let hint;
+  if (hasData && !l.manual) hint = 'מהמחשבון הרשמי של ' + esc(p.name) + ', נכון ל-' + fmtDate(p.asOf || D.asOf) + '.';
+  else if (hasData) hint = 'ערך ידני. לבחירת מסלול מהרשימה, בחרו אותו בשדה "מסלול".';
+  else hint = 'אין עדיין נתונים לגוף הזה. העתיקו את שיעור ההוצאות הישירות מהמחשבון הרשמי:' + link;
+  return '<div class="line" data-id="' + l.id + '">' +
+    '<div class="line-grid">' +
+      '<div class="field"><label>גוף</label><select data-k="provider">' + provOpts + '</select></div>' +
+      '<div class="field"><label>מוצר</label><select data-k="product">' + prodOpts + '</select></div>' +
+      '<div class="field"><label>מסלול</label><select data-k="track">' + trackOpts + '</select></div>' +
+      '<div class="field"><label>צבירה (₪)</label><input type="text" inputmode="decimal" data-n="balance" value="' + esc(l.balance) + '"></div>' +
+      '<div class="field"><label>דמי ניהול מהצבירה (%)</label><input type="text" inputmode="decimal" data-n="fee" value="' + esc(l.fee) + '"></div>' +
+      '<div class="field' + (hasData && !l.manual ? ' auto' : '') + '"><label>הוצאות ישירות (%)</label><input type="text" inputmode="decimal" data-n="direct" value="' + esc(l.direct) + '"></div>' +
+    '</div>' +
+    '<div class="hint">' + hint + '</div>' +
+    '<div class="line-res"><span>עלות: <strong data-r="rate">—</strong></span><span>עלות שנתית: <strong data-r="cost">—</strong></span>' +
+    '<button class="rm" data-rm="1">הסר</button></div>' +
+  '</div>';
+}
+
+function render() {
+  const box = document.getElementById('lines');
+  box.innerHTML = lines.map(lineHtml).join('');
+  box.querySelectorAll('.line').forEach(el => {
+    const id = parseInt(el.dataset.id, 10);
+    el.querySelectorAll('select').forEach(s => s.addEventListener('change', () => onStructural(id, s.dataset.k, s.value)));
+    el.querySelectorAll('input').forEach(i => i.addEventListener('input', () => onNumeric(id, i.dataset.n, i.value)));
+    el.querySelector('[data-rm]').addEventListener('click', () => removeLine(id));
+  });
+  updateResults();
+}
+
+function updateResults() {
+  let totalBal = 0, totalCost = 0, missing = 0, rows = '';
+  lines.forEach(l => {
+    const el = document.querySelector('.line[data-id="' + l.id + '"]');
+    const bal = Math.max(0, num(l.balance));
+    const fee = Math.max(0, num(l.fee));
+    const hasDirect = String(l.direct).trim() !== '';
+    const direct = hasDirect ? Math.max(0, num(l.direct)) : 0;
+    if (!hasDirect) missing++;
+    const rate = fee + direct;
+    const cost = bal * rate / 100;
+    totalBal += bal; totalCost += cost;
+    if (el) {
+      el.querySelector('[data-r="rate"]').textContent = hasDirect ? rate.toFixed(2) + '%' : 'חסרות הוצאות ישירות';
+      el.querySelector('[data-r="cost"]').textContent = hasDirect ? fmtMoney.format(Math.round(cost)) : '—';
+    }
+    const p = providerById(l.provider), tr = tracksOf(l)[parseInt(l.track, 10)];
+    rows += '<tr><td>' + esc(p.name) + '</td><td>' + esc(D.products[l.product]) + '</td><td>' + (tr && l.track !== '' ? esc(tr.name) : 'ידני') + '</td>' +
+      '<td class="num">' + fmtMoney.format(bal) + '</td><td class="num">' + fee.toFixed(2) + '%</td><td class="num">' + (hasDirect ? direct.toFixed(2) + '%' : '—') + '</td>' +
+      '<td class="num">' + (hasDirect ? rate.toFixed(2) + '%' : '—') + '</td><td class="num">' + (hasDirect ? fmtMoney.format(Math.round(cost)) : '—') + '</td></tr>';
+  });
+  if (lines.length) rows += '<tr class="total"><td colspan="3">סך הכל</td><td class="num">' + fmtMoney.format(totalBal) + '</td><td></td><td></td><td class="num">' +
+    (totalBal > 0 ? (totalCost / totalBal * 100).toFixed(2) + '%' : '—') + '</td><td class="num">' + fmtMoney.format(Math.round(totalCost)) + '</td></tr>';
+  document.getElementById('summary').innerHTML = rows;
+  document.getElementById('kTotal').textContent = fmtMoney.format(Math.round(totalCost));
+  document.getElementById('kTotalSub').textContent = 'לשנה, בהערכה';
+  document.getElementById('kBalance').textContent = fmtMoney.format(totalBal);
+  document.getElementById('kLines').textContent = lines.length + ' חשבונות';
+  document.getElementById('kAvg').textContent = totalBal > 0 ? (totalCost / totalBal * 100).toFixed(2) + '%' : '—';
+  document.getElementById('alerts').innerHTML = missing
+    ? '<div class="alert">' + (missing === 1 ? 'בחשבון אחד חסר' : 'ב-' + missing + ' חשבונות חסר') + ' שיעור הוצאות ישירות, ולכן העלות ' + (missing === 1 ? 'שלו' : 'שלהם') + ' לא מחושבת. הזינו אותו מהמחשבון הרשמי.</div>' : '';
+}
+
+document.getElementById('officialLinks').innerHTML = D.providers.filter(p => p.url)
+  .map(p => '<a href="' + p.url + '" target="_blank" rel="noopener">' + esc(p.name) + '</a>').join('');
+
+lines = [newLine({ product: 'gemel_invest' }), newLine({ product: 'hishtalmut', fee: '0.4', balance: '50000' })];
+lines.forEach(applyTrack);
+render();
+</script>
+<script>
+/* numeric fields are text inputs (inputmode="decimal"); these guards only keep typed content numeric */
+function isNumField(el) {
+  return el instanceof HTMLInputElement && el.getAttribute("inputmode") === "decimal";
+}
+document.addEventListener("beforeinput", function (e) {
+  if (!isNumField(e.target)) return;
+  if (typeof e.data === "string" && e.data.length === 1 && /[^0-9.\-]/.test(e.data)) e.preventDefault();
+});
+document.addEventListener("change", function (e) {
+  if (!isNumField(e.target)) return;
+  var clean = e.target.value.replace(/[^0-9.\-]/g, "");
+  if (clean !== e.target.value) e.target.value = clean;
+}, true);
+</script>
+</body>
+</html>
