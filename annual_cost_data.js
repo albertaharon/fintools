@@ -139,6 +139,18 @@ window.ANNUAL_COST_DATA = {
       "direct": 0.11
      },
      {
+      "name": "עוקב מדדים גמיש",
+      "direct": 0.4
+     },
+     {
+      "name": "עוקב מדדי מניות",
+      "direct": 0.23
+     },
+     {
+      "name": "מניות",
+      "direct": 0.24
+     },
+     {
       "name": "עוקב מדד S&P 500",
       "direct": 0.06
      },
