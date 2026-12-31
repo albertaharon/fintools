@@ -177,18 +177,6 @@
     <div class="kpi-grid" id="kpis"></div>
 
     <div class="card">
-      <h2>סקירה של כל סוגי המסלולים</h2>
-      <div class="row-tools">
-        <div class="field"><label>סדר השורות</label>
-          <select id="inOrder"><option value="cat">לפי סוג מסלול</option><option value="cost">מהזול ליקר</option></select></div>
-      </div>
-      <div class="mini" style="margin-bottom:.6rem">לפי דמי הניהול שהוזנו בשלב 2 (ובברירת המחדל לשאר). לחצו על שם סוג מסלול כדי לעבור אליו.</div>
-      <div id="matrixAlerts"></div>
-      <div class="table-wrap"><table id="matrix"></table></div>
-      <div class="hint" id="matrixLegend"></div>
-    </div>
-
-    <div class="card">
       <h2>איך זה מחושב ומה לא כלול</h2>
       <ul class="notes">
         <li>עלות שנתית צפויה = דמי ניהול מהצבירה + דמי ניהול מההפקדה חלקי 20 + שיעור ההוצאות הישירות של המסלול. בגמל להשקעה ובהשתלמות אין בדרך כלל דמי ניהול מהפקדה, ולכן הם לא מופיעים כאן.</li>
@@ -245,7 +233,7 @@ function canon(n) {
   return n.trim();
 }
 
-const S = { product: 'gemel_invest', bal: '100000', fee: '0.5', pfee: {}, order: 'cat', cat: 'כללי' };
+const S = { product: 'gemel_invest', bal: '100000', fee: '0.5', pfee: {}, cat: 'כללי' };
 PROVIDERS.forEach(p => { S.pfee[p.id] = ''; });
 
 function feeOf(p) { return Math.max(0, S.pfee[p.id] !== '' ? num(S.pfee[p.id]) : num(S.fee)); }
@@ -293,7 +281,7 @@ function renderTrackRows() {
       '<td><input class="rowin" type="text" inputmode="decimal" data-pf="' + p.id + '" value="' + esc(S.pfee[p.id]) + '" placeholder="' + esc(S.fee) + '"></td>' +
       '<td class="num" data-d="' + t.direct + '">' + pct(t.direct) + '</td><td class="num" data-r><b></b></td><td class="num" data-c></td><td class="num dlt" data-x></td></tr>';
   }).join('');
-  document.querySelectorAll('#trackRows [data-pf]').forEach(i => i.addEventListener('input', () => { S.pfee[i.dataset.pf] = i.value; updateTrackResults(); renderMatrix(); }));
+  document.querySelectorAll('#trackRows [data-pf]').forEach(i => i.addEventListener('input', () => { S.pfee[i.dataset.pf] = i.value; updateTrackResults(); }));
   const missing = PROVIDERS.filter(p => !provs.includes(p));
   const partials = provs.filter(p => p.partial);
   document.getElementById('trackNotes').innerHTML =
@@ -329,43 +317,6 @@ function updateTrackResults() {
   ) : '';
 }
 
-function renderMatrix() {
-  const opts = options();
-  const bal = Math.max(0, num(S.bal));
-  const cats = catList();
-  const provs = PROVIDERS.filter(p => (p.tracks[S.product] || []).length);
-  const cell = {};
-  opts.forEach(o => { const k = o.cat + '|' + o.p.id; if (!cell[k] || o.rate < cell[k].rate) cell[k] = o; });
-  let rows = cats.map(c => {
-    const cs = provs.map(p => cell[c + '|' + p.id] || null);
-    const full = cs.filter(x => x && !x.partial);
-    const best = full.length ? Math.min(...full.map(x => x.rate)) : null;
-    const worst = full.length > 1 ? Math.max(...full.map(x => x.rate)) : null;
-    return { c, cs, best, worst, full };
-  }).filter(r => r.cs.some(Boolean));
-  if (S.order === 'cost') rows.sort((a, b) => (a.best ?? 1e9) - (b.best ?? 1e9));
-  let mh = '<thead><tr><th class="sticky-col">סוג מסלול</th>' + provs.map(p => '<th>' + esc(p.name) + (p.partial ? ' *' : '') + '</th>').join('') + '<th>הזול ביותר</th></tr></thead><tbody>';
-  rows.forEach(r => {
-    mh += '<tr' + (r.c === S.cat ? ' class="sel"' : '') + '><td class="sticky-col pick" data-pick="' + esc(r.c) + '">' + esc(r.c) + '</td>';
-    r.cs.forEach(o => {
-      if (!o) { mh += '<td class="cell none">—</td>'; return; }
-      const cls = o.partial ? 'part' : (r.best !== null && o.rate === r.best && r.full.length > 1 ? 'best' : (r.worst !== null && o.rate === r.worst && r.worst !== r.best ? 'worst' : ''));
-      mh += '<td class="cell ' + cls + '" title="' + esc(o.p.name + ': ' + o.name + ' | דמי ניהול ' + pct(o.fee) + ' + הוצאות ישירות ' + pct(o.direct)) + '"><span class="r">' + pct(o.rate) + (o.partial ? '*' : '') + '</span><br><span class="c">' + fmtMoney.format(Math.round(o.cost)) + '</span></td>';
-    });
-    const bo = r.full.find(x => x.rate === r.best);
-    const spread = r.full.length > 1 ? (Math.max(...r.full.map(x => x.cost)) - Math.min(...r.full.map(x => x.cost))) : 0;
-    mh += '<td class="bestcol">' + (bo ? '<b>' + esc(bo.p.name) + '</b>' + (r.full.length > 1 ? '<br><span class="mini">פער עד ' + fmtMoney.format(Math.round(spread)) + ' בשנה</span>' : '<br><span class="mini">רק חברה אחת</span>') : '<span class="mini">—</span>') + '</td></tr>';
-  });
-  document.getElementById('matrix').innerHTML = mh + '</tbody>';
-  document.querySelectorAll('#matrix [data-pick]').forEach(td => td.addEventListener('click', () => { S.cat = td.dataset.pick; renderPicker(); renderTrackRows(); updateTrackResults(); renderMatrix(); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
-  const partials = provs.filter(p => p.partial);
-  document.getElementById('matrixLegend').innerHTML = 'בכל תא: עלות שנתית צפויה באחוזים, ומתחתיה בשקלים על ' + fmtMoney.format(bal) + '. ירוק = הזול בסוג המסלול, אדום = היקר (רק כשיש לפחות שתי חברות). "—" = אין מסלול כזה בחברה (או שהנתון לא נקרא).' +
-    (partials.length ? ' <b>*</b> ' + partials.map(p => esc(p.name)).join(', ') + ': מפורסמת רק עמלת הניהול החיצוני, ולכן העלות בפועל גבוהה יותר. לא נכללת בסימון הזול והיקר.' : '');
-  const missingProv = provs.filter(p => p.partialList);
-  document.getElementById('matrixAlerts').innerHTML = missingProv.length
-    ? '<div class="alert">' + missingProv.map(p => esc(p.name) + ': ' + esc(p.partialListNote || '')).join(' ') + '</div>' : '';
-}
-
 function renderNotes() {
   document.getElementById('officialLinks').innerHTML = PROVIDERS.filter(p => p.url)
     .map(p => '<a href="' + p.url + '" target="_blank" rel="noopener">' + esc(p.name) + '</a>').join('');
@@ -379,13 +330,12 @@ function renderNotes() {
   document.getElementById('dataNotes').innerHTML = '<div class="mini" style="font-weight:700;margin-bottom:.3rem">הערות לפי חברה</div><ul class="notes">' + ns + '</ul>';
 }
 
-function renderAll() { renderPicker(); renderTrackRows(); updateTrackResults(); renderMatrix(); }
-function renderLive() { document.querySelectorAll('#trackRows [data-pf]').forEach(i => { i.placeholder = S.fee; }); updateTrackResults(); renderMatrix(); }
+function renderAll() { renderPicker(); renderTrackRows(); updateTrackResults(); }
+function renderLive() { document.querySelectorAll('#trackRows [data-pf]').forEach(i => { i.placeholder = S.fee; }); updateTrackResults(); }
 
 document.getElementById('inBal').addEventListener('input', e => { S.bal = e.target.value; renderLive(); });
 document.getElementById('inFee').addEventListener('input', e => { S.fee = e.target.value; renderLive(); });
-document.getElementById('inOrder').addEventListener('change', e => { S.order = e.target.value; renderMatrix(); });
-document.getElementById('inCat').addEventListener('change', e => { S.cat = e.target.value; renderTrackRows(); updateTrackResults(); renderMatrix(); });
+document.getElementById('inCat').addEventListener('change', e => { S.cat = e.target.value; renderTrackRows(); updateTrackResults(); });
 
 renderNotes();
 renderAll();
