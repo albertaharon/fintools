@@ -287,7 +287,7 @@ function updateResults() {
 document.getElementById('officialLinks').innerHTML = D.providers.filter(p => p.url)
   .map(p => '<a href="' + p.url + '" target="_blank" rel="noopener">' + esc(p.name) + '</a>').join('');
 
-lines = [newLine({ product: 'gemel_invest' }), newLine({ product: 'hishtalmut', fee: '0.4', balance: '50000' })];
+lines = [newLine({ product: 'gemel_invest' }), newLine({ product: 'hishtalmut', fee: '0.4' })];
 lines.forEach(applyTrack);
 render();
 </script>
