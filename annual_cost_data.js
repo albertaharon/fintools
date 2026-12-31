@@ -135,6 +135,10 @@ window.ANNUAL_COST_DATA = {
       "direct": 0.34
      },
      {
+      "name": "אשראי ואג\"ח",
+      "direct": 0.11
+     },
+     {
       "name": "עוקב מדד S&P 500",
       "direct": 0.06
      },
