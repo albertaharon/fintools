@@ -128,7 +128,47 @@ window.ANNUAL_COST_DATA = {
    "id": "phoenix",
    "name": "הפניקס",
    "url": "https://www.fnx.co.il/calculators/year/",
-   "tracks": {}
+   "tracks": {
+    "gemel_invest": [
+     {
+      "name": "כללי",
+      "direct": 0.34
+     },
+     {
+      "name": "עוקב מדד S&P 500",
+      "direct": 0.06
+     },
+     {
+      "name": "שריעה",
+      "direct": 0.71
+     }
+    ],
+    "hishtalmut": [
+     {
+      "name": "כללי",
+      "direct": 0.34
+     },
+     {
+      "name": "עוקב מדדי מניות",
+      "direct": 0.25
+     },
+     {
+      "name": "עוקב מדד S&P 500",
+      "direct": 0.06
+     },
+     {
+      "name": "מניות",
+      "direct": 0.29
+     },
+     {
+      "name": "אשראי ואג\"ח",
+      "direct": 0.11
+     }
+    ]
+   },
+   "asOf": "2026-12-31",
+   "partialList": true,
+   "partialListNote": "רשימת המסלולים של הפניקס חלקית. למסלול שאינו ברשימה, בחרו \"הזנה ידנית\" והעתיקו את שיעור ההוצאות הישירות (עמלת ניהול חיצוני ועוד הוצאות אחרות) מהמחשבון הרשמי."
   },
   {
    "id": "harel",

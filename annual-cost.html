@@ -221,7 +221,7 @@ function lineHtml(l) {
   const link = p.url ? ' <a href="' + p.url + '" target="_blank" rel="noopener">למחשבון הרשמי של ' + esc(p.name) + '</a>' : '';
   let hint;
   if (hasData && !l.manual && p.partial) hint = 'מתוך מדיניות ההשקעות של ' + esc(p.name) + ' (עדכון אחרון ' + fmtDate(p.asOf || D.asOf) + '). ' + esc(p.partialNote || '') + link;
-  else if (hasData && !l.manual) hint = 'מהמחשבון הרשמי של ' + esc(p.name) + ', נכון ל-' + fmtDate(p.asOf || D.asOf) + '.';
+  else if (hasData && !l.manual) hint = 'מהמחשבון הרשמי של ' + esc(p.name) + ', נכון ל-' + fmtDate(p.asOf || D.asOf) + '.' + (p.partialList ? ' ' + esc(p.partialListNote || '') + link : '');
   else if (hasData) hint = 'ערך ידני. לבחירת מסלול מהרשימה, בחרו אותו בשדה "מסלול".';
   else hint = 'אין עדיין נתונים לגוף הזה. העתיקו את שיעור ההוצאות הישירות מהמחשבון הרשמי:' + link;
   return '<div class="line" data-id="' + l.id + '">' +
