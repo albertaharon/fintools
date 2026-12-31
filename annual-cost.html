@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="apple-touch-icon" href="favicon.svg">
-  <title>עלות שנתית צפויה: גמל להשקעה והשתלמות | כלים פיננסיים</title>
+  <title>השוואת עלות שנתית צפויה: גמל להשקעה והשתלמות | כלים פיננסיים</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&family=Frank+Ruhl+Libre:wght@400;700&display=swap" rel="stylesheet">
   <script src="annual_cost_data.js"></script>
@@ -88,6 +88,39 @@
     .links { display: flex; flex-wrap: wrap; gap: .5rem; }
     .links a { font-size: .82rem; color: var(--green-dk); background: var(--green-lt); border: 1px solid var(--border); border-radius: 16px; padding: .25rem .8rem; text-decoration: none; }
     .links a:hover { background: #fff; }
+
+    .tabs { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
+    .tab { padding: .5rem 1.1rem; border: 1.5px solid var(--border); border-radius: 10px; background: var(--bg); font-family: 'Heebo', sans-serif; font-size: .92rem; font-weight: 500; color: var(--text); cursor: pointer; }
+    .tab.on { background: var(--green); border-color: var(--green); color: #fff; font-weight: 700; }
+    .ctl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .9rem; margin-bottom: 1rem; }
+    .prov-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: .6rem; }
+    .prov { display: flex; align-items: center; gap: .55rem; border: 1px solid var(--border); border-radius: 10px; padding: .45rem .7rem; background: #fcfdfc; }
+    .prov.off { opacity: .5; }
+    .prov input[type=checkbox] { width: 1.05rem; height: 1.05rem; accent-color: var(--green); flex: none; }
+    .prov .pn { font-size: .9rem; font-weight: 500; flex: 1; }
+    .prov input[type=text] { width: 4.6rem; padding: .3rem .45rem; border: 1.5px solid var(--border); border-radius: 7px; font-family: 'Heebo', sans-serif; font-size: .85rem; background: var(--bg); outline: none; }
+    .prov input[type=text]:focus { border-color: var(--green); background: #fff; }
+    .mini { font-size: .74rem; color: var(--muted); }
+    .sticky-col { position: sticky; right: 0; background: #fff; z-index: 1; text-align: right !important; font-weight: 500; white-space: nowrap; box-shadow: -1px 0 0 var(--border) inset; }
+    thead th.sticky-col { background: var(--green-dk); color: #fff; z-index: 2; }
+    td.cell { line-height: 1.25; min-width: 86px; }
+    td.cell .r { font-weight: 700; direction: ltr; display: inline-block; }
+    td.cell .c { font-size: .72rem; color: var(--muted); direction: ltr; }
+    td.cell.best { background: var(--green-lt); }
+    td.cell.best .r { color: var(--green-dk); }
+    td.cell.worst .r { color: var(--red); }
+    td.cell.part .r { color: var(--muted); font-style: italic; font-weight: 500; }
+    td.cell.none { color: #b5c0b8; }
+    td.bestcol { font-size: .8rem; text-align: right; }
+    td.bestcol b { color: var(--green-dk); }
+    .row-tools { display: flex; flex-wrap: wrap; gap: .8rem; align-items: end; margin-bottom: .9rem; }
+    .row-tools .field { min-width: 170px; }
+    .more-btn { margin-top: .8rem; background: none; border: 1.5px solid var(--border); border-radius: 9px; padding: .4rem 1rem; font-family: 'Heebo', sans-serif; font-size: .85rem; color: var(--green-dk); cursor: pointer; }
+    .more-btn:hover { background: var(--green-lt); }
+    td.l { text-align: right; }
+    tr.rk1 td { background: var(--green-lt); font-weight: 700; }
+    .dlt { color: var(--muted); }
+    .dlt.pos { color: var(--red); }
     .disclaimer { text-align: center; color: var(--muted); font-size: .78rem; margin: 1.5rem 0 2rem; }
     @media (max-width: 600px) {
       header { padding: 1.5rem 0 1.3rem; }
@@ -103,45 +136,61 @@
 <header>
   <div class="container">
     <a href="index.html" class="back-link">← חזרה לדף הראשי</a>
-    <h1>עלות שנתית צפויה: גמל להשקעה והשתלמות</h1>
-    <p>מרכזים כמה גופים ומסלולים: דמי הניהול שלכם ועוד ההוצאות הישירות של המסלול, בנוסחה של הממונה על שוק ההון</p>
+    <h1>השוואת עלות שנתית צפויה</h1>
+    <p>גמל להשקעה וקרנות השתלמות: אותו מסלול אצל כל הגופים, זה לצד זה. דמי ניהול ועוד ההוצאות הישירות של המסלול, בנוסחה של הממונה על שוק ההון</p>
   </div>
 </header>
 
 <div class="container">
   <main>
-    <div class="kpi-grid">
-      <div class="kpi main"><div class="kpi-label">עלות שנתית צפויה, סך הכל</div><div class="kpi-value" id="kTotal">—</div><div class="kpi-sub" id="kTotalSub"></div></div>
-      <div class="kpi"><div class="kpi-label">סך הצבירה</div><div class="kpi-value" id="kBalance">—</div><div class="kpi-sub" id="kLines"></div></div>
-      <div class="kpi"><div class="kpi-label">עלות ממוצעת משוקללת</div><div class="kpi-value" id="kAvg">—</div><div class="kpi-sub">מסך הצבירה</div></div>
+    <div class="card">
+      <h2>מה משווים</h2>
+      <div class="tabs" id="prodTabs"></div>
+      <div class="ctl-grid">
+        <div class="field"><label>צבירה להשוואה (₪)</label><input type="text" inputmode="decimal" id="inBal" value="100000"></div>
+        <div class="field"><label>דמי ניהול מהצבירה, ברירת מחדל (%)</label><input type="text" inputmode="decimal" id="inFee" value="0.5"></div>
+      </div>
+      <div class="mini" style="margin-bottom:.5rem">הגופים להשוואה, ודמי ניהול לכל גוף. שדה ריק משתמש בברירת המחדל. דמי ניהול ניתנים למשא ומתן, ולכן אפשר להזין לכל גוף את ההצעה שקיבלתם.</div>
+      <div class="prov-grid" id="provGrid"></div>
+    </div>
+
+    <div class="kpi-grid" id="kpis"></div>
+
+    <div class="card">
+      <h2>השוואה לפי סוג מסלול</h2>
+      <div class="row-tools">
+        <div class="field"><label>סדר השורות</label>
+          <select id="inOrder"><option value="cat">לפי סוג מסלול</option><option value="cost">מהזול ליקר</option></select></div>
+      </div>
+      <div id="matrixAlerts"></div>
+      <div class="table-wrap"><table id="matrix"></table></div>
+      <div class="hint" id="matrixLegend"></div>
     </div>
 
     <div class="card">
-      <h2>החשבונות שלכם</h2>
-      <div id="lines"></div>
-      <button class="btn" onclick="addLine()">+ הוסף חשבון</button>
-    </div>
-
-    <div class="card" id="summaryCard">
-      <h2>סיכום</h2>
-      <div id="alerts"></div>
+      <h2>כל האפשרויות, מהזולה ליקרה</h2>
+      <div class="row-tools">
+        <div class="field"><label>סוג מסלול</label><select id="inCat"></select></div>
+      </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>גוף</th><th>מוצר</th><th>מסלול</th><th>צבירה</th><th>דמי ניהול</th><th>הוצאות ישירות</th><th>עלות %</th><th>עלות שנתית</th></tr></thead>
-          <tbody id="summary"></tbody>
+          <thead><tr><th>#</th><th>גוף</th><th>מסלול</th><th>דמי ניהול</th><th>הוצאות ישירות</th><th>עלות %</th><th>עלות שנתית</th><th>פער מהזולה</th></tr></thead>
+          <tbody id="rank"></tbody>
         </table>
       </div>
+      <button class="more-btn" id="btnMore" style="display:none"></button>
     </div>
 
     <div class="card">
       <h2>איך זה מחושב ומה לא כלול</h2>
       <ul class="notes">
         <li>עלות שנתית צפויה = דמי ניהול מהצבירה + דמי ניהול מההפקדה חלקי 20 + שיעור ההוצאות הישירות של המסלול. בגמל להשקעה ובהשתלמות אין בדרך כלל דמי ניהול מהפקדה, ולכן הם לא מופיעים כאן.</li>
-        <li>את דמי הניהול מהצבירה אתם מזינים, והם ניתנים למשא ומתן. ההוצאות הישירות (עמלות קנייה ומכירה, דמי משמרת, ודמי ניהול של קרנות שבהן המסלול משקיע) נקבעות לכל מסלול בכל גוף, ומתעדכנות פעם בשנה.</li>
+        <li>את דמי הניהול אתם מזינים (והם ניתנים למשא ומתן). ההוצאות הישירות (עמלות קנייה ומכירה, דמי משמרת, ודמי ניהול של קרנות שבהן המסלול משקיע) נקבעות לכל מסלול בכל גוף, ומתעדכנות פעם בשנה. שיעורן נלקח מהמחשבונים הרשמיים של הגופים.</li>
+        <li>המסלולים מקובצים לפי סוג (למשל "עוקב S&P 500") גם כששמם שונה מעט בין הגופים. מסלול עם אותו שם אינו תמיד זהה בהרכב ההשקעות, אז כדאי לבדוק את מדיניות ההשקעה של המסלול לפני שמחליטים.</li>
         <li>זו הערכה תיאורטית: ההוצאות הישירות לא נגבות בנפרד מהחשבון, אלא מנוכות מהתשואה של המסלול. דמי הניהול כן נגבים.</li>
-        <li>שיעורי ההוצאות הישירות נלקחו מהמחשבונים הרשמיים של הגופים, כפי שפורסמו לשנה הנוכחית. אצל גופים שאין להם נתונים בדף, או כשבוחרים "הזנה ידנית", יש להעתיק את השיעור מהמחשבון הרשמי (הקישורים בכל שורה ולמטה).</li>
         <li>הדף לא משווה תשואות. מסלול זול יותר אינו בהכרח משתלם יותר.</li>
       </ul>
+      <div id="dataNotes" style="margin-top:.9rem"></div>
     </div>
 
     <div class="card">
@@ -157,138 +206,172 @@
 const D = window.ANNUAL_COST_DATA;
 const fmtMoney = new Intl.NumberFormat('he-IL', { style: 'currency', currency: 'ILS', maximumFractionDigits: 0 });
 const fmtDate = iso => iso.split('-').reverse().join('.');
-const providerById = id => D.providers.find(p => p.id === id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const num = v => { const x = parseFloat(v); return isFinite(x) ? x : 0; };
+const pct = x => x.toFixed(2) + '%';
 
-let lines = [];
-let nextId = 1;
+const PROVIDERS = D.providers.filter(p => p.tracks && Object.keys(p.tracks).length);
+const CATS = ['כללי', 'מניות', 'עוקב S&P 500', 'עוקב מדדי מניות', 'עוקב מדדים גמיש', 'אשראי ואג״ח', 'אשראי ואג״ח עם מניות',
+  'כספי', 'משולב סחיר', 'מניות סחיר', 'אג״ח סחיר', 'אג״ח עם מניות סחיר', 'אג״ח ממשלות', 'עוקב מדדי אג״ח',
+  'עוקב מדדים אג״ח עם מניות', 'הלכה', 'שריעה', 'קיימות'];
 
-function newLine(over) {
-  return Object.assign({ id: nextId++, provider: 'migdal', product: 'gemel_invest', track: '0', balance: '100000', fee: '0.5', direct: '', manual: false }, over || {});
-}
-function tracksOf(l) {
-  const p = providerById(l.provider);
-  return (p && p.tracks && p.tracks[l.product]) || [];
-}
-function applyTrack(l) {
-  const t = tracksOf(l)[parseInt(l.track, 10)];
-  if (t && l.track !== '') { l.direct = String(t.direct); l.manual = false; }
-  else { l.manual = true; }
-}
-function num(v) { const x = parseFloat(v); return isFinite(x) ? x : 0; }
-
-function addLine() {
-  const l = newLine();
-  applyTrack(l);
-  lines.push(l);
-  render();
-}
-function removeLine(id) { lines = lines.filter(l => l.id !== id); render(); }
-function byId(id) { return lines.find(l => l.id === id); }
-
-function onStructural(id, key, value) {
-  const l = byId(id);
-  l[key] = value;
-  if (key === 'provider') {
-    const p = providerById(value);
-    l.track = (p.tracks[l.product] || []).length ? '0' : '';
-    l.direct = '';
-  }
-  if (key === 'product') {
-    const p = providerById(l.provider);
-    l.track = (p.tracks[value] || []).length ? '0' : '';
-    l.direct = '';
-  }
-  if (l.track === '') l.manual = true;
-  else applyTrack(l);
-  render();
-}
-function onNumeric(id, key, value) {
-  const l = byId(id);
-  l[key] = value;
-  if (key === 'direct') l.manual = true;
-  updateResults();
+/* groups differently named tracks of the same kind under one category */
+function canon(n) {
+  if (/S&P/i.test(n)) return 'עוקב S&P 500';
+  if (/עוקב מדדי אג"?ח/.test(n)) return 'עוקב מדדי אג״ח';
+  if (/עוקב מדדים/.test(n) && /אג"?ח/.test(n)) return 'עוקב מדדים אג״ח עם מניות';
+  if (/גמיש/.test(n)) return 'עוקב מדדים גמיש';
+  if (/עוקב מדדי מניות/.test(n)) return 'עוקב מדדי מניות';
+  if (/סחיר/.test(n) && /אג"?ח.*מניות/.test(n)) return 'אג״ח עם מניות סחיר';
+  if (/אג"?ח סחיר/.test(n)) return 'אג״ח סחיר';
+  if (/מניות סחיר/.test(n)) return 'מניות סחיר';
+  if (/משולב סחיר/.test(n)) return 'משולב סחיר';
+  if (/אשראי/.test(n) && /מניות/.test(n)) return 'אשראי ואג״ח עם מניות';
+  if (/אשראי/.test(n)) return 'אשראי ואג״ח';
+  if (/אג"?ח ממשלות/.test(n)) return 'אג״ח ממשלות';
+  if (/כספי/.test(n)) return 'כספי';
+  if (/הלכה/.test(n)) return 'הלכה';
+  if (/שריעה/.test(n)) return 'שריעה';
+  if (/קיימות/.test(n)) return 'קיימות';
+  if (/^מניות$/.test(n.trim())) return 'מניות';
+  if (/כללי/.test(n)) return 'כללי';
+  return n.trim();
 }
 
-function lineHtml(l) {
-  const p = providerById(l.provider);
-  const tr = tracksOf(l);
-  const hasData = tr.length > 0;
-  const provOpts = D.providers.map(x => '<option value="' + x.id + '"' + (x.id === l.provider ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('');
-  const prodOpts = Object.entries(D.products).map(([k, v]) => '<option value="' + k + '"' + (k === l.product ? ' selected' : '') + '>' + esc(v) + '</option>').join('');
-  let trackOpts = tr.map((t, i) => '<option value="' + i + '"' + (String(i) === l.track ? ' selected' : '') + '>' + esc(t.name) + '</option>').join('');
-  trackOpts += '<option value=""' + (l.track === '' ? ' selected' : '') + '>הזנה ידנית</option>';
-  const link = p.url ? ' <a href="' + p.url + '" target="_blank" rel="noopener">למחשבון הרשמי של ' + esc(p.name) + '</a>' : '';
-  let hint;
-  if (hasData && !l.manual && p.partial) hint = 'מתוך מדיניות ההשקעות של ' + esc(p.name) + ' (עדכון אחרון ' + fmtDate(p.asOf || D.asOf) + '). ' + esc(p.partialNote || '') + link;
-  else if (hasData && !l.manual) hint = 'מהמחשבון הרשמי של ' + esc(p.name) + ', נכון ל-' + fmtDate(p.asOf || D.asOf) + '.' + (p.partialList ? ' ' + esc(p.partialListNote || '') + link : '') + (p.note && l.product === 'gemel_invest' ? ' ' + esc(p.note) : '');
-  else if (hasData) hint = 'ערך ידני. לבחירת מסלול מהרשימה, בחרו אותו בשדה "מסלול".';
-  else hint = 'אין עדיין נתונים לגוף הזה. העתיקו את שיעור ההוצאות הישירות מהמחשבון הרשמי:' + link;
-  return '<div class="line" data-id="' + l.id + '">' +
-    '<div class="line-grid">' +
-      '<div class="field"><label>גוף</label><select data-k="provider">' + provOpts + '</select></div>' +
-      '<div class="field"><label>מוצר</label><select data-k="product">' + prodOpts + '</select></div>' +
-      '<div class="field"><label>מסלול</label><select data-k="track">' + trackOpts + '</select></div>' +
-      '<div class="field"><label>צבירה (₪)</label><input type="text" inputmode="decimal" data-n="balance" value="' + esc(l.balance) + '"></div>' +
-      '<div class="field"><label>דמי ניהול מהצבירה (%)</label><input type="text" inputmode="decimal" data-n="fee" value="' + esc(l.fee) + '"></div>' +
-      '<div class="field' + (hasData && !l.manual ? ' auto' : '') + '"><label>הוצאות ישירות (%)</label><input type="text" inputmode="decimal" data-n="direct" value="' + esc(l.direct) + '"></div>' +
-    '</div>' +
-    '<div class="hint">' + hint + '</div>' +
-    '<div class="line-res"><span>עלות: <strong data-r="rate">—</strong></span><span>עלות שנתית: <strong data-r="cost">—</strong></span>' +
-    '<button class="rm" data-rm="1">הסר</button></div>' +
-  '</div>';
-}
+const S = { product: 'gemel_invest', bal: '100000', fee: '0.5', on: {}, pfee: {}, order: 'cat', cat: '', showAll: false };
+PROVIDERS.forEach(p => { S.on[p.id] = true; S.pfee[p.id] = ''; });
 
-function render() {
-  const box = document.getElementById('lines');
-  box.innerHTML = lines.map(lineHtml).join('');
-  box.querySelectorAll('.line').forEach(el => {
-    const id = parseInt(el.dataset.id, 10);
-    el.querySelectorAll('select').forEach(s => s.addEventListener('change', () => onStructural(id, s.dataset.k, s.value)));
-    el.querySelectorAll('input').forEach(i => i.addEventListener('input', () => onNumeric(id, i.dataset.n, i.value)));
-    el.querySelector('[data-rm]').addEventListener('click', () => removeLine(id));
+function options() {
+  const bal = Math.max(0, num(S.bal));
+  const out = [];
+  PROVIDERS.forEach(p => {
+    if (!S.on[p.id]) return;
+    const fee = Math.max(0, S.pfee[p.id] !== '' ? num(S.pfee[p.id]) : num(S.fee));
+    (p.tracks[S.product] || []).forEach(t => {
+      const rate = fee + t.direct;
+      out.push({ p, name: t.name, cat: canon(t.name), direct: t.direct, fee, rate, cost: bal * rate / 100, partial: !!p.partial });
+    });
   });
-  updateResults();
+  return out;
 }
 
-function updateResults() {
-  let totalBal = 0, totalCost = 0, missing = 0, rows = '';
-  lines.forEach(l => {
-    const el = document.querySelector('.line[data-id="' + l.id + '"]');
-    const bal = Math.max(0, num(l.balance));
-    const fee = Math.max(0, num(l.fee));
-    const hasDirect = String(l.direct).trim() !== '';
-    const direct = hasDirect ? Math.max(0, num(l.direct)) : 0;
-    if (!hasDirect) missing++;
-    const rate = fee + direct;
-    const cost = bal * rate / 100;
-    totalBal += bal; totalCost += cost;
-    if (el) {
-      el.querySelector('[data-r="rate"]').textContent = hasDirect ? rate.toFixed(2) + '%' : 'חסרות הוצאות ישירות';
-      el.querySelector('[data-r="cost"]').textContent = hasDirect ? fmtMoney.format(Math.round(cost)) : '—';
-    }
-    const p = providerById(l.provider), tr = tracksOf(l)[parseInt(l.track, 10)];
-    rows += '<tr><td>' + esc(p.name) + '</td><td>' + esc(D.products[l.product]) + '</td><td>' + (tr && l.track !== '' ? esc(tr.name) : 'ידני') + '</td>' +
-      '<td class="num">' + fmtMoney.format(bal) + '</td><td class="num">' + fee.toFixed(2) + '%</td><td class="num">' + (hasDirect ? direct.toFixed(2) + '%' : '—') + '</td>' +
-      '<td class="num">' + (hasDirect ? rate.toFixed(2) + '%' : '—') + '</td><td class="num">' + (hasDirect ? fmtMoney.format(Math.round(cost)) : '—') + '</td></tr>';
+function buildCatSelect(opts) {
+  const have = [...new Set(opts.map(o => o.cat))];
+  const list = CATS.filter(c => have.includes(c)).concat(have.filter(c => !CATS.includes(c)));
+  const sel = document.getElementById('inCat');
+  if (S.cat && !list.includes(S.cat)) S.cat = '';
+  sel.innerHTML = '<option value="">כל המסלולים</option>' + list.map(c => '<option value="' + esc(c) + '"' + (c === S.cat ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+  return list;
+}
+
+function renderControls() {
+  document.getElementById('prodTabs').innerHTML = Object.entries(D.products).map(([k, v]) =>
+    '<button class="tab' + (k === S.product ? ' on' : '') + '" data-prod="' + k + '">' + esc(v) + '</button>').join('');
+  document.querySelectorAll('#prodTabs .tab').forEach(b => b.addEventListener('click', () => { S.product = b.dataset.prod; S.showAll = false; render(); }));
+  document.getElementById('provGrid').innerHTML = PROVIDERS.map(p => {
+    const n = (p.tracks[S.product] || []).length;
+    return '<div class="prov' + (S.on[p.id] ? '' : ' off') + '"><input type="checkbox" data-on="' + p.id + '"' + (S.on[p.id] ? ' checked' : '') + '>' +
+      '<span class="pn">' + esc(p.name) + ' <span class="mini">(' + n + ')</span></span>' +
+      '<input type="text" inputmode="decimal" data-pf="' + p.id + '" placeholder="' + esc(S.fee) + '" value="' + esc(S.pfee[p.id]) + '" title="דמי ניהול מהצבירה (%) אצל ' + esc(p.name) + '"></div>';
+  }).join('');
+  document.querySelectorAll('[data-on]').forEach(c => c.addEventListener('change', () => { S.on[c.dataset.on] = c.checked; S.showAll = false; render(); }));
+  document.querySelectorAll('[data-pf]').forEach(i => i.addEventListener('input', () => { S.pfee[i.dataset.pf] = i.value; renderResults(); }));
+}
+
+function renderResults() {
+  const opts = options();
+  const cats = buildCatSelect(opts);
+  const provs = PROVIDERS.filter(p => S.on[p.id] && (p.tracks[S.product] || []).length);
+  const bal = Math.max(0, num(S.bal));
+  document.querySelectorAll('[data-pf]').forEach(i => { i.placeholder = S.fee; });
+
+  /* ---- matrix ---- */
+  const cell = {};
+  opts.forEach(o => {
+    const k = o.cat + '|' + o.p.id;
+    if (!cell[k] || o.rate < cell[k].rate) cell[k] = o;
   });
-  if (lines.length) rows += '<tr class="total"><td colspan="3">סך הכל</td><td class="num">' + fmtMoney.format(totalBal) + '</td><td></td><td></td><td class="num">' +
-    (totalBal > 0 ? (totalCost / totalBal * 100).toFixed(2) + '%' : '—') + '</td><td class="num">' + fmtMoney.format(Math.round(totalCost)) + '</td></tr>';
-  document.getElementById('summary').innerHTML = rows;
-  document.getElementById('kTotal').textContent = fmtMoney.format(Math.round(totalCost));
-  document.getElementById('kTotalSub').textContent = 'לשנה, בהערכה';
-  document.getElementById('kBalance').textContent = fmtMoney.format(totalBal);
-  document.getElementById('kLines').textContent = lines.length + ' חשבונות';
-  document.getElementById('kAvg').textContent = totalBal > 0 ? (totalCost / totalBal * 100).toFixed(2) + '%' : '—';
-  document.getElementById('alerts').innerHTML = missing
-    ? '<div class="alert">' + (missing === 1 ? 'בחשבון אחד חסר' : 'ב-' + missing + ' חשבונות חסר') + ' שיעור הוצאות ישירות, ולכן העלות ' + (missing === 1 ? 'שלו' : 'שלהם') + ' לא מחושבת. הזינו אותו מהמחשבון הרשמי.</div>' : '';
+  let rows = cats.map(c => {
+    const cs = provs.map(p => cell[c + '|' + p.id] || null);
+    const full = cs.filter(x => x && !x.partial);
+    const best = full.length ? Math.min(...full.map(x => x.rate)) : null;
+    const worst = full.length > 1 ? Math.max(...full.map(x => x.rate)) : null;
+    const all = cs.filter(Boolean);
+    const min = all.length ? Math.min(...all.map(x => x.rate)) : 1e9;
+    return { c, cs, best, worst, full, min };
+  }).filter(r => r.cs.some(Boolean));
+  if (S.order === 'cost') rows.sort((a, b) => (a.best ?? 1e9) - (b.best ?? 1e9));
+  let mh = '<thead><tr><th class="sticky-col">סוג מסלול</th>' + provs.map(p => '<th>' + esc(p.name) + (p.partial ? ' *' : '') + '</th>').join('') + '<th>הזול ביותר</th></tr></thead><tbody>';
+  rows.forEach(r => {
+    mh += '<tr><td class="sticky-col">' + esc(r.c) + '</td>';
+    r.cs.forEach(o => {
+      if (!o) { mh += '<td class="cell none">—</td>'; return; }
+      const cls = o.partial ? 'part' : (r.best !== null && o.rate === r.best && r.full.length > 1 ? 'best' : (r.worst !== null && o.rate === r.worst && r.worst !== r.best ? 'worst' : ''));
+      mh += '<td class="cell ' + cls + '" title="' + esc(o.p.name + ': ' + o.name + ' | דמי ניהול ' + pct(o.fee) + ' + הוצאות ישירות ' + pct(o.direct)) + '"><span class="r">' + pct(o.rate) + (o.partial ? '*' : '') + '</span><br><span class="c">' + fmtMoney.format(Math.round(o.cost)) + '</span></td>';
+    });
+    const bo = r.full.find(x => x.rate === r.best);
+    const spread = r.full.length > 1 ? (Math.max(...r.full.map(x => x.cost)) - Math.min(...r.full.map(x => x.cost))) : 0;
+    mh += '<td class="bestcol">' + (bo ? '<b>' + esc(bo.p.name) + '</b>' + (r.full.length > 1 ? '<br><span class="mini">פער עד ' + fmtMoney.format(Math.round(spread)) + ' בשנה</span>' : '<br><span class="mini">רק גוף אחד</span>') : '<span class="mini">—</span>') + '</td></tr>';
+  });
+  mh += '</tbody>';
+  document.getElementById('matrix').innerHTML = mh;
+  const partials = provs.filter(p => p.partial);
+  document.getElementById('matrixLegend').innerHTML = 'בכל תא: עלות שנתית צפויה באחוזים, ומתחתיה בשקלים על ' + fmtMoney.format(bal) + '. ירוק = הזול בסוג המסלול, אדום = היקר (רק כשיש לפחות שני גופים). "—" = אין מסלול כזה בגוף (או שהנתון לא נקרא).' +
+    (partials.length ? ' <b>*</b> ' + partials.map(p => esc(p.name)).join(', ') + ': מפורסמת רק עמלת הניהול החיצוני, ולכן העלות בפועל גבוהה יותר. לא נכללת בסימון הזול והיקר.' : '');
+  const missingProv = provs.filter(p => p.partialList);
+  document.getElementById('matrixAlerts').innerHTML = missingProv.length
+    ? '<div class="alert">' + missingProv.map(p => esc(p.name) + ': ' + esc(p.partialListNote || '')).join(' ') + '</div>' : '';
+
+  /* ---- ranking ---- */
+  let list = opts.filter(o => !S.cat || o.cat === S.cat).sort((a, b) => a.rate - b.rate || a.p.name.localeCompare(b.p.name, 'he'));
+  const base = list.find(o => !o.partial);
+  const LIM = 15;
+  const shown = S.showAll ? list : list.slice(0, LIM);
+  let rk = 0;
+  document.getElementById('rank').innerHTML = shown.map(o => {
+    if (!o.partial) rk++;
+    const d = base && !o.partial ? o.cost - base.cost : null;
+    return '<tr' + (base && o === base ? ' class="rk1"' : '') + '><td>' + (o.partial ? '*' : rk) + '</td><td class="l">' + esc(o.p.name) + '</td><td class="l">' + esc(o.name) + '</td>' +
+      '<td class="num">' + pct(o.fee) + '</td><td class="num">' + pct(o.direct) + '</td><td class="num"><b>' + pct(o.rate) + '</b></td><td class="num">' + fmtMoney.format(Math.round(o.cost)) + '</td>' +
+      '<td class="num dlt' + (d > 0.5 ? ' pos' : '') + '">' + (d === null ? '—' : d < 0.5 ? 'הזולה' : '+' + fmtMoney.format(Math.round(d))) + '</td></tr>';
+  }).join('') || '<tr><td colspan="8">אין אפשרויות להשוואה. בחרו לפחות גוף אחד.</td></tr>';
+  const btn = document.getElementById('btnMore');
+  if (list.length > LIM) { btn.style.display = ''; btn.textContent = S.showAll ? 'הצג פחות' : 'הצג את כל ' + list.length + ' האפשרויות'; }
+  else btn.style.display = 'none';
+
+  /* ---- KPIs ---- */
+  const fl = list.filter(o => !o.partial);
+  const cheap = fl[0], dear = fl[fl.length - 1];
+  const k = (cls, label, val, sub) => '<div class="kpi ' + cls + '"><div class="kpi-label">' + label + '</div><div class="kpi-value">' + val + '</div><div class="kpi-sub">' + sub + '</div></div>';
+  document.getElementById('kpis').innerHTML = fl.length ? (
+    k('main', 'הזולה ביותר' + (S.cat ? ' (' + esc(S.cat) + ')' : ''), pct(cheap.rate), esc(cheap.p.name + ' · ' + cheap.name) + ' · ' + fmtMoney.format(Math.round(cheap.cost)) + ' בשנה') +
+    k('', 'היקרה ביותר' + (S.cat ? ' (' + esc(S.cat) + ')' : ''), pct(dear.rate), esc(dear.p.name + ' · ' + dear.name) + ' · ' + fmtMoney.format(Math.round(dear.cost)) + ' בשנה') +
+    k('', 'הפער השנתי', fmtMoney.format(Math.round(dear.cost - cheap.cost)), 'על ' + fmtMoney.format(bal) + ', בין הזולה ליקרה (' + fl.length + ' אפשרויות, ' + new Set(fl.map(o => o.p.id)).size + ' גופים)')
+  ) : '';
 }
 
-document.getElementById('officialLinks').innerHTML = D.providers.filter(p => p.url)
-  .map(p => '<a href="' + p.url + '" target="_blank" rel="noopener">' + esc(p.name) + '</a>').join('');
+function renderNotes() {
+  document.getElementById('officialLinks').innerHTML = PROVIDERS.filter(p => p.url)
+    .map(p => '<a href="' + p.url + '" target="_blank" rel="noopener">' + esc(p.name) + '</a>').join('');
+  const ns = PROVIDERS.map(p => {
+    const bits = ['נתונים נכון ל-' + fmtDate(p.asOf || D.asOf)];
+    if (p.partial) bits.push(esc(p.partialNote || ''));
+    if (p.partialList) bits.push(esc(p.partialListNote || ''));
+    if (p.note) bits.push(esc(p.note));
+    return '<li><b>' + esc(p.name) + ':</b> ' + bits.join(' ') + '</li>';
+  }).join('');
+  document.getElementById('dataNotes').innerHTML = '<div class="mini" style="font-weight:700;margin-bottom:.3rem">הערות לפי גוף</div><ul class="notes">' + ns + '</ul>';
+}
 
-lines = [newLine({ product: 'gemel_invest' }), newLine({ product: 'hishtalmut', fee: '0.4' })];
-lines.forEach(applyTrack);
+function render() { renderControls(); renderResults(); }
+
+document.getElementById('inBal').addEventListener('input', e => { S.bal = e.target.value; renderResults(); });
+document.getElementById('inFee').addEventListener('input', e => { S.fee = e.target.value; renderResults(); });
+document.getElementById('inOrder').addEventListener('change', e => { S.order = e.target.value; renderResults(); });
+document.getElementById('inCat').addEventListener('change', e => { S.cat = e.target.value; S.showAll = false; renderResults(); });
+document.getElementById('btnMore').addEventListener('click', () => { S.showAll = !S.showAll; renderResults(); });
+
+renderNotes();
 render();
 </script>
 <script>
